@@ -25,6 +25,13 @@ abstract class GameDao {
     @Query("SELECT * FROM games WHERE id = :gameId")
     abstract suspend fun get(gameId: Long): GameWithDetails?
 
+    @Transaction
+    @Query("SELECT * FROM games ORDER BY created_at, id")
+    abstract suspend fun getAll(): List<GameWithDetails>
+
+    @Query("DELETE FROM games")
+    abstract suspend fun deleteAll()
+
     @Insert
     abstract suspend fun insertGame(game: GameEntity): Long
 

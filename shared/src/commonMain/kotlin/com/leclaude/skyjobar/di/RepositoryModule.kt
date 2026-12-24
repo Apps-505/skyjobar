@@ -2,6 +2,8 @@ package com.leclaude.skyjobar.di
 
 import com.leclaude.skyjobar.core.SystemTimeSource
 import com.leclaude.skyjobar.core.TimeSource
+import com.leclaude.skyjobar.data.backup.BackupRepository
+import com.leclaude.skyjobar.data.backup.DefaultBackupRepository
 import com.leclaude.skyjobar.data.db.SkyjobarDatabase
 import com.leclaude.skyjobar.data.repository.DefaultGameRepository
 import com.leclaude.skyjobar.data.repository.DefaultPlayerRepository
@@ -13,7 +15,10 @@ import org.koin.core.module.dsl.bind
 import org.koin.core.module.dsl.singleOf
 import org.koin.dsl.module
 
-/** DAO, dépôts et horloge, communs aux plateformes. Chacune fournit en plus la base [SkyjobarDatabase]. */
+/**
+ * DAO, dépôts et horloge, communs aux plateformes. Chacune fournit en plus la base
+ * [SkyjobarDatabase], les fichiers de sauvegarde (`BackupFileStore`) et ses particularités (`PlatformFeatures`).
+ */
 val repositoryModule = module {
     single { get<SkyjobarDatabase>().playerDao() }
     single { get<SkyjobarDatabase>().gameDao() }
@@ -24,4 +29,5 @@ val repositoryModule = module {
     singleOf(::DefaultPlayerRepository) { bind<PlayerRepository>() }
     singleOf(::DefaultGameRepository) { bind<GameRepository>() }
     singleOf(::DefaultSettingsRepository) { bind<SettingsRepository>() }
+    singleOf(::DefaultBackupRepository) { bind<BackupRepository>() }
 }

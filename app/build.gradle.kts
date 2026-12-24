@@ -86,6 +86,11 @@ android {
         unitTests.isIncludeAndroidResources = true
     }
 
+    sourceSets {
+        // Schémas Room exportés, lus par les tests de migration.
+        getByName("androidTest").assets.directories.add("$rootDir/shared/schemas")
+    }
+
     lint {
         // Tout avertissement du lint Android fait échouer la compilation.
         warningsAsErrors = true
@@ -118,6 +123,8 @@ dependencies {
     implementation(platform(libs.koin.bom))
     implementation(libs.koin.android)
     implementation(libs.kotlinx.coroutines.android)
+    // Fuseau horaire : date dans le nom des sauvegardes.
+    implementation(libs.kotlinx.datetime)
 
     testImplementation(libs.junit)
     testImplementation(libs.kotlin.test)
@@ -132,10 +139,13 @@ dependencies {
     testImplementation(libs.koin.test)
     // ViewModels et SavedStateHandle des écrans communs, dans les tests.
     testImplementation(libs.androidx.lifecycle.viewmodel.compose)
-    testImplementation(libs.kotlinx.datetime)
+    // Fichiers de sauvegarde comparés à leur référence.
+    testImplementation(libs.kotlinx.serialization.json)
     // Lecture des ressources Compose (icônes) dans les tests.
     testImplementation(libs.compose.mp.resources)
 
+    // Tests de migration de la base.
+    androidTestImplementation(libs.androidx.room3.testing)
     androidTestImplementation(libs.androidx.test.core)
     androidTestImplementation(libs.androidx.test.runner)
     androidTestImplementation(libs.androidx.test.ext.junit)

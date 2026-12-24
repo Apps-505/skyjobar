@@ -2,7 +2,7 @@
 
 Application pour **compter les points au Skyjo**, avec des variantes maison. Android d'abord, puis version web installable, utilisable hors ligne.
 
-> État actuel : une partie se joue de bout en bout (création, saisie, classement, correction, fin). Historique, statistiques et modification en cours de partie sont en place. La sauvegarde et la version web arrivent ensuite.
+> État actuel : une partie se joue de bout en bout (création, saisie, classement, correction, fin). Historique, statistiques et modification en cours de partie sont en place. La sauvegarde aussi. La version web arrive ensuite.
 
 ## Avancement
 
@@ -11,7 +11,8 @@ Application pour **compter les points au Skyjo**, avec des variantes maison. And
 | 1. Socle | Structure, règles des agents, CI | En place |
 | 2. Calcul des scores | Toutes les règles et leurs tests | En place |
 | 3. Appli complète | Joueurs, parties, modes, saisie, classement, correction, rappel des règles, graphe, historique, statistiques | En place |
-| 4. Sauvegarde et web | Export, import, version web hors ligne et installable | À faire |
+| 4. Sauvegarde et web | Export, import, sauvegarde automatique en fin de partie | En place |
+| | Version web hors ligne et installable | À faire |
 
 ## Prérequis
 

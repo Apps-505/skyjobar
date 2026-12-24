@@ -16,6 +16,9 @@ data class LastSetup(val players: List<PlayerId>, val settings: GameSettings)
  * une opération refusée lève une [IllegalArgumentException].
  */
 interface GameRepository {
+    /** Identifiant de chaque partie qui vient de se terminer (règle de fin ou arrêt manuel), une fois enregistrée. */
+    val finishedGames: Flow<Long>
+
     /** Toutes les parties, de la plus récente à la plus ancienne. */
     fun observeGames(): Flow<List<SavedGame>>
 

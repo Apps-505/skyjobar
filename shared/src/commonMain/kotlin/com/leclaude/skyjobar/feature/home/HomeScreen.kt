@@ -1,7 +1,6 @@
 package com.leclaude.skyjobar.feature.home
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -9,7 +8,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -17,26 +15,20 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.onClick
-import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -45,23 +37,18 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.leclaude.skyjobar.data.settings.ThemeMode
 import com.leclaude.skyjobar.resources.Res
 import com.leclaude.skyjobar.resources.app_name
+import com.leclaude.skyjobar.resources.backup_share
 import com.leclaude.skyjobar.resources.home_current_game
 import com.leclaude.skyjobar.resources.home_finished_early
-import com.leclaude.skyjobar.resources.home_menu
 import com.leclaude.skyjobar.resources.home_new_game
 import com.leclaude.skyjobar.resources.home_no_games
 import com.leclaude.skyjobar.resources.home_recent_games
 import com.leclaude.skyjobar.resources.home_resume
 import com.leclaude.skyjobar.resources.home_winners
 import com.leclaude.skyjobar.resources.ic_add
-import com.leclaude.skyjobar.resources.ic_more
 import com.leclaude.skyjobar.resources.players_count
 import com.leclaude.skyjobar.resources.rounds_count
 import com.leclaude.skyjobar.resources.rounds_played
-import com.leclaude.skyjobar.resources.theme_dark
-import com.leclaude.skyjobar.resources.theme_light
-import com.leclaude.skyjobar.resources.theme_menu
-import com.leclaude.skyjobar.resources.theme_system
 import com.leclaude.skyjobar.ui.components.MainButton
 import com.leclaude.skyjobar.ui.components.PlayerAvatar
 import com.leclaude.skyjobar.ui.components.SectionTitle
@@ -71,7 +58,6 @@ import com.leclaude.skyjobar.ui.format.endLabel
 import com.leclaude.skyjobar.ui.format.rememberDateNames
 import com.leclaude.skyjobar.ui.format.score
 import com.leclaude.skyjobar.ui.theme.ScoreTextStyle
-import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
@@ -82,14 +68,42 @@ fun HomeRoute(
     onOpenGame: (Long) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: HomeViewModel = koinViewModel(),
+    backupViewModel: BackupViewModel = koinViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val backup by backupViewModel.uiState.collectAsStateWithLifecycle()
+    val launchers = rememberBackupLaunchers(
+        onExportTarget = backupViewModel::exportTo,
+        onImportSource = backupViewModel::importFrom,
+        onAutoTarget = backupViewModel::setAutoTarget,
+    )
+    val shareTitle = stringResource(Res.string.backup_share)
+    LaunchedEffect(backup.shareUri) {
+        backup.shareUri?.let { uri ->
+            launchers.share(uri, shareTitle)
+            backupViewModel.onShared()
+        }
+    }
     HomeScreen(
         state = state,
         onNewGame = onNewGame,
         onThemeMode = viewModel::setThemeMode,
         onOpenGame = onOpenGame,
         modifier = modifier,
+        backup = backup,
+        backupActions = BackupActions(
+            onExportToFolder = { launchers.exportTo(backupViewModel.suggestedFileName()) },
+            onShare = backupViewModel::share,
+            onImport = launchers.import,
+            onSnooze = backupViewModel::snoozeReminder,
+            onConfirmImport = backupViewModel::confirmImport,
+            onDismissImport = backupViewModel::dismissImport,
+            onMessageShown = backupViewModel::messageShown,
+            onChooseAutoFile = { launchers.chooseAutoTarget(backupViewModel.suggestedFileName()) },
+            onEnablePropose = backupViewModel::enableProposeBackup,
+            onStartWithout = backupViewModel::startWithoutRestore,
+            onStorageWarningSeen = backupViewModel::storageWarningSeen,
+        ),
     )
 }
 
@@ -101,8 +115,18 @@ fun HomeScreen(
     onNewGame: () -> Unit = {},
     onThemeMode: (ThemeMode) -> Unit = {},
     onOpenGame: (Long) -> Unit = {},
+    backup: BackupUiState = BackupUiState(),
+    backupActions: BackupActions = BackupActions(),
 ) {
-    Scaffold(modifier = modifier.fillMaxSize()) { innerPadding ->
+    val snackbar = remember { SnackbarHostState() }
+    backup.message?.let { message ->
+        val text = backupMessageText(message)
+        LaunchedEffect(message) {
+            snackbar.showSnackbar(text)
+            backupActions.onMessageShown()
+        }
+    }
+    Scaffold(modifier = modifier.fillMaxSize(), snackbarHost = { SnackbarHost(snackbar) }) { innerPadding ->
         LazyColumn(
             contentPadding = PaddingValues(
                 start = 20.dp,
@@ -121,9 +145,10 @@ fun HomeScreen(
                             .weight(1f)
                             .semantics { heading() },
                     )
-                    ThemeMenu(state.themeMode, onThemeMode)
+                    HomeMenu(state.themeMode, onThemeMode, backup, backupActions)
                 }
             }
+            homeNotices(backup, backupActions)
             state.currentGame?.let { game ->
                 item(key = "current") { CurrentGameCard(game, onOpen = { onOpenGame(game.gameId) }) }
             }
@@ -143,39 +168,7 @@ fun HomeScreen(
             items(state.recentGames, key = { it.gameId }) { RecentGameRow(it, onOpen = { onOpenGame(it.gameId) }) }
         }
     }
-}
-
-/** Menu ⋮ de l'accueil : choix du thème. */
-@Composable
-private fun ThemeMenu(theme: ThemeMode, onTheme: (ThemeMode) -> Unit) {
-    var expanded by remember { mutableStateOf(false) }
-    Box {
-        IconButton(onClick = { expanded = true }) {
-            Icon(painterResource(Res.drawable.ic_more), contentDescription = stringResource(Res.string.home_menu))
-        }
-        DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
-            Text(
-                text = stringResource(Res.string.theme_menu),
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
-            )
-            listOf(
-                ThemeMode.SYSTEM to Res.string.theme_system,
-                ThemeMode.LIGHT to Res.string.theme_light,
-                ThemeMode.DARK to Res.string.theme_dark,
-            ).forEach { (mode, label) ->
-                DropdownMenuItem(
-                    text = { Text(stringResource(label)) },
-                    leadingIcon = { RadioButton(selected = mode == theme, onClick = null) },
-                    onClick = {
-                        expanded = false
-                        onTheme(mode)
-                    },
-                )
-            }
-        }
-    }
+    backup.importRequest?.let { ImportDialog(it, backupActions) }
 }
 
 @Composable

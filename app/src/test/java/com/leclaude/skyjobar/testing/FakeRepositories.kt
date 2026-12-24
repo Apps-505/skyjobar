@@ -1,9 +1,13 @@
 package com.leclaude.skyjobar.testing
 
+import androidx.compose.foundation.layout.size
 import com.leclaude.skyjobar.data.repository.GameRepository
 import com.leclaude.skyjobar.data.repository.LastSetup
 import com.leclaude.skyjobar.data.repository.PlayerNameError
 import com.leclaude.skyjobar.data.repository.PlayerRepository
+import com.leclaude.skyjobar.data.settings.BackupSettings
+import com.leclaude.skyjobar.data.settings.SettingsRepository
+import com.leclaude.skyjobar.data.settings.ThemeMode
 import com.leclaude.skyjobar.domain.model.GameEnd
 import com.leclaude.skyjobar.domain.model.GameMode
 import com.leclaude.skyjobar.domain.model.GameSettings
@@ -17,7 +21,9 @@ import com.leclaude.skyjobar.domain.rules.GameSetup
 import com.leclaude.skyjobar.domain.rules.RoundRecord
 import com.leclaude.skyjobar.domain.rules.SavedGame
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 
 class FakePlayerRepository(initial: List<Player> = emptyList()) : PlayerRepository {
@@ -55,6 +61,11 @@ class FakeGameRepository(
 
     /** Parties rouvertes depuis l'historique, dans l'ordre. */
     val touched = mutableListOf<Long>()
+
+    /** Fins de partie, signalées par le test. */
+    val finished = MutableSharedFlow<Long>(extraBufferCapacity = 8)
+
+    override val finishedGames: Flow<Long> = finished
 
     override fun observeGames(): Flow<List<SavedGame>> = games
 
@@ -112,5 +123,40 @@ class FakeGameRepository(
 
     private fun update(gameId: Long, change: (SavedGame) -> SavedGame) {
         games.value = games.value.map { if (it.id == gameId) change(it) else it }
+    }
+}
+
+/** Réglages en mémoire. */
+class FakeSettingsRepository(initial: BackupSettings = BackupSettings()) : SettingsRepository {
+    val backup = MutableStateFlow(initial)
+
+    override fun observeThemeMode(): Flow<ThemeMode> = backup.map { ThemeMode.SYSTEM }
+
+    override suspend fun setThemeMode(mode: ThemeMode) = Unit
+
+    override fun observeBackup(): Flow<BackupSettings> = backup
+
+    override suspend fun setLastExport(at: Long) {
+        backup.value = backup.value.copy(lastExportAt = at, snoozedUntil = null)
+    }
+
+    override suspend fun snoozeBackupReminder(until: Long) {
+        backup.value = backup.value.copy(snoozedUntil = until)
+    }
+
+    override suspend fun setAutoBackupUri(uri: String?) {
+        backup.value = backup.value.copy(autoBackupUri = uri)
+    }
+
+    override suspend fun setProposeBackup(propose: Boolean) {
+        backup.value = backup.value.copy(proposeBackup = propose)
+    }
+
+    override suspend fun setRestoreOfferDone() {
+        backup.value = backup.value.copy(restoreOfferDone = true)
+    }
+
+    override suspend fun setStorageWarningShown() {
+        backup.value = backup.value.copy(storageWarningShown = true)
     }
 }

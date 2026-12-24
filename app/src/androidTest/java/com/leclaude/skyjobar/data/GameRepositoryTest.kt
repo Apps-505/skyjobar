@@ -14,7 +14,11 @@ import com.leclaude.skyjobar.domain.model.Variants
 import com.leclaude.skyjobar.domain.rules.GameEdit
 import com.leclaude.skyjobar.domain.rules.GameLifecycle
 import com.leclaude.skyjobar.domain.rules.SavedGame
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.toList
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 import org.junit.After
 import org.junit.Before
@@ -104,6 +108,24 @@ class GameRepositoryTest {
 
         games.deleteLastRound(id)
         assertEquals(listOf<Int?>(5, 60, 20), totals(id))
+    }
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    @Test
+    fun everyEndOfGameIsSignalledOnceSaved() = runTest {
+        val signalled = mutableListOf<Long>()
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { games.finishedGames.toList(signalled) }
+        val id = games.createGame(seating, classic)
+        games.addRound(id, round(5, 60, 20))
+        assertEquals(emptyList(), signalled)
+        games.addRound(id, round(5, 40, 20))
+        assertEquals(listOf(id), signalled)
+        // Corriger une partie qui reste terminée n'est pas une nouvelle fin de partie ; un arrêt manuel en est une.
+        games.replaceLastRound(id, round(5, 45, 20))
+        assertEquals(listOf(id), signalled)
+        val stopped = games.createGame(seating, classic)
+        games.finishGame(stopped)
+        assertEquals(listOf(id, stopped), signalled)
     }
 
     @Test

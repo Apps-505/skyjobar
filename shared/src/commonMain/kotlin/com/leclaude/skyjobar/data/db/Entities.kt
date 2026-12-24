@@ -190,6 +190,18 @@ data class AppSettingsEntity(
     @PrimaryKey val id: Int = SINGLE_ROW_ID,
     /** Thème choisi (`ThemeMode`) ; null : suivre le téléphone. */
     @ColumnInfo(name = "theme_mode") val themeMode: String?,
+    /** Date de la dernière sauvegarde réussie ; null : aucune. */
+    @ColumnInfo(name = "last_export_at") val lastExportAt: Long? = null,
+    /** Rappel de sauvegarde reporté jusqu'à cette date. */
+    @ColumnInfo(name = "backup_snoozed_until") val backupSnoozedUntil: Long? = null,
+    /** Fichier de la sauvegarde automatique de fin de partie (adresse propre à la plateforme) ; null : pas choisi. */
+    @ColumnInfo(name = "auto_backup_uri") val autoBackupUri: String? = null,
+    /** Sauvegarde proposée en fin de partie (navigateur sans sauvegarde automatique) ; false : « Ne plus proposer ». */
+    @ColumnInfo(name = "propose_backup", defaultValue = "1") val proposeBackup: Boolean = true,
+    /** La proposition de restaurer une sauvegarde au démarrage a reçu une réponse : elle ne revient plus. */
+    @ColumnInfo(name = "restore_offer_done", defaultValue = "0") val restoreOfferDone: Boolean = false,
+    /** Le message « Pensez à sauvegarder » (données non protégées par le navigateur) a été montré. */
+    @ColumnInfo(name = "storage_warning_shown", defaultValue = "0") val storageWarningShown: Boolean = false,
 )
 
 /** Identifiant des tables qui n'ont qu'une ligne. */

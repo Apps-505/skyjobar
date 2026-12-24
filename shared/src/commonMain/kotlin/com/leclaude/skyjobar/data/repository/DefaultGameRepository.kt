@@ -25,6 +25,8 @@ import com.leclaude.skyjobar.domain.rules.RoundScorer
 import com.leclaude.skyjobar.domain.rules.SavedGame
 import com.leclaude.skyjobar.domain.rules.SetupChange
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.map
 
 class DefaultGameRepository(
@@ -33,6 +35,10 @@ class DefaultGameRepository(
     private val lastSetupDao: LastSetupDao,
     private val timeSource: TimeSource,
 ) : GameRepository {
+
+    private val finished = MutableSharedFlow<Long>(extraBufferCapacity = FINISH_EVENTS_BUFFER)
+
+    override val finishedGames: Flow<Long> = finished.asSharedFlow()
 
     override fun observeGames(): Flow<List<SavedGame>> =
         gameDao.observeAll().map { games -> games.map(GameMapper::toDomain) }
@@ -66,7 +72,7 @@ class DefaultGameRepository(
         settings = lastSetupDao.settings()?.let { SettingsMapper.toDomain(it.settings) } ?: GameMode.SKYJOBAR.settings,
     )
 
-    override suspend fun addRound(gameId: Long, input: RoundInput) = database.withWriteTransaction {
+    override suspend fun addRound(gameId: Long, input: RoundInput) = finishing(gameId) {
         val (details, game) = load(gameId)
         require(!game.isFinished) { "La partie $gameId est terminée" }
         requireValid(input, game.progress.nextRound)
@@ -79,7 +85,7 @@ class DefaultGameRepository(
         save(details.game, game.copy(records = game.records + record))
     }
 
-    override suspend fun replaceLastRound(gameId: Long, input: RoundInput) = database.withWriteTransaction {
+    override suspend fun replaceLastRound(gameId: Long, input: RoundInput) = finishing(gameId) {
         val (details, game) = load(gameId)
         val old = lastRound(details)
         // La manche corrigée garde ses propres règles (joueurs, variantes).
@@ -94,7 +100,7 @@ class DefaultGameRepository(
         save(details.game, game.copy(records = game.records.dropLast(1) + record))
     }
 
-    override suspend fun deleteLastRound(gameId: Long) = database.withWriteTransaction {
+    override suspend fun deleteLastRound(gameId: Long) = finishing(gameId) {
         val (details, game) = load(gameId)
         val last = lastRound(details)
         gameDao.deleteRound(last.id)
@@ -123,10 +129,11 @@ class DefaultGameRepository(
         gameDao.touch(gameId, timeSource.now())
     }
 
-    override suspend fun finishGame(gameId: Long) = database.withWriteTransaction {
+    override suspend fun finishGame(gameId: Long) = finishing(gameId) {
         val (details, game) = load(gameId)
         require(!game.isFinished) { "La partie $gameId est déjà terminée" }
         gameDao.updateGame(details.game.copy(finishedAt = timeSource.now(), finishedManually = true))
+        true
     }
 
     override suspend fun resumeGame(gameId: Long, newEnd: GameEnd?) = database.withWriteTransaction {
@@ -204,17 +211,33 @@ class DefaultGameRepository(
         GameMapper.toChangePlayerEntities(change),
     )
 
-    /** Enregistre l'activité et l'état de fin recalculé d'après les manches de [updated]. */
-    private suspend fun save(entity: GameEntity, updated: SavedGame) {
+    /**
+     * Enregistre l'activité et l'état de fin recalculé d'après les manches de [updated].
+     * @return true si la partie vient de se terminer.
+     */
+    private suspend fun save(entity: GameEntity, updated: SavedGame): Boolean {
         val now = timeSource.now()
         val finish = GameLifecycle.finishAfterChange(updated.progress, updated.finish, now)
         gameDao.updateGame(
             entity.copy(finishedAt = finish?.at, finishedManually = finish?.manual ?: false, lastActivityAt = now),
         )
+        return updated.finish == null && finish != null
+    }
+
+    /**
+     * Exécute [block] dans une transaction ; s'il renvoie true (partie terminée), le signale sur [finishedGames]
+     * une fois la transaction validée, pour que la sauvegarde de fin de partie lise les données à jour.
+     */
+    private suspend fun finishing(gameId: Long, block: suspend () -> Boolean) {
+        if (database.withWriteTransaction { block() }) finished.tryEmit(gameId)
     }
 
     private fun requireValid(input: RoundInput, rules: RoundRules) {
         val errors = RoundScorer.validate(input, rules.players)
         require(errors.isEmpty()) { "Saisie de manche invalide : $errors" }
+    }
+
+    private companion object {
+        const val FINISH_EVENTS_BUFFER = 8
     }
 }
