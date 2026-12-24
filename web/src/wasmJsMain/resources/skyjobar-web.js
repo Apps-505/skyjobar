@@ -1,5 +1,6 @@
 // Pont entre l'appli (Kotlin/Wasm) et les API du navigateur : fichiers de sauvegarde, partage, installation
-// sur l'écran d'accueil, mise à jour hors ligne (service worker) et protection du stockage.
+// sur l'écran d'accueil, mise à jour hors ligne (service worker), protection du stockage et reprise après une perte
+// de l'affichage.
 // Les fonctions asynchrones renvoient des promesses, attendues côté Kotlin (voir SkyjobarWebApi.kt).
 ;(function () {
     'use strict'
@@ -53,6 +54,34 @@
         link.click()
         link.remove()
         setTimeout(() => URL.revokeObjectURL(url), 60000)
+    }
+
+    // --- Affichage --------------------------------------------------------------------------------------------
+    // Le navigateur peut couper l'affichage graphique d'une page (mémoire insuffisante, retour d'arrière-plan,
+    // surtout sur iPhone). Compose ne le rétablit pas : l'écran resterait blanc. On recharge la page, qui rouvre le
+    // même écran, une fois l'appli visible et au plus toutes les 10 s, pour ne pas recharger en boucle.
+    const RELOAD_KEY = 'skyjobar-affichage-perdu'
+    let displayLost = false
+    function onDisplayLost(event) {
+        if (displayLost || !event.target.isConnected) return
+        displayLost = true
+        const wait = Math.max(0, Number(sessionStorage.getItem(RELOAD_KEY) ?? 0) + 10000 - Date.now())
+        const reload = () => {
+            if (document.visibilityState !== 'visible') return
+            document.removeEventListener('visibilitychange', reload)
+            sessionStorage.setItem(RELOAD_KEY, String(Date.now()))
+            location.reload()
+        }
+        setTimeout(() => {
+            document.addEventListener('visibilitychange', reload)
+            reload()
+        }, wait)
+    }
+    // Le canevas est créé par Compose dans un arbre isolé (shadow DOM), d'où l'événement ne sort pas.
+    const getContext = HTMLCanvasElement.prototype.getContext
+    HTMLCanvasElement.prototype.getContext = function (type, ...options) {
+        if (type.startsWith('webgl')) this.addEventListener('webglcontextlost', onDisplayLost)
+        return getContext.call(this, type, ...options)
     }
 
     // --- Installation -----------------------------------------------------------------------------------------

@@ -18,6 +18,7 @@ Différences avec papayo-reloaded :
 
 - **Pas de police de symboles** : Inter contient tous les signes utilisés par Skyjobar.
 - **Lien avec l'historique du navigateur établi après la création des écrans** : établi avant, il échouait au premier affichage, avec un avertissement dans la console, et le rechargement risquait de perdre l'écran ouvert.
+- **Rechargement si le navigateur coupe l'affichage graphique** : vu sur iPhone simulé, reproduit dans Chrome. L'écran restait blanc jusqu'à un rechargement à la main.
 
 ## Conséquences
 

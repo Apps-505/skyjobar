@@ -5,6 +5,7 @@
 // - la base skyjobar.db est créée dans l'espace de fichiers privé du site (OPFS), même si le fichier auxiliaire de SQLite
 //   arrive lentement (visite à part, réseau lent simulé), et survit au rechargement ;
 // - si la base ne s'ouvre pas (visite à part), un message le dit, et « Réessayer » relance l'appli ;
+// - si le navigateur coupe l'affichage graphique (visite à part), la page se recharge et rouvre le même écran ;
 // - le pont skyjobar-web.js est chargé, le service worker installé, tous les fichiers listés pour le hors ligne ;
 // - le site se recharge sans réseau (version hors ligne), base comprise.
 // Capture d'écran : smoke-screenshot.png.
@@ -133,9 +134,37 @@ async function checkDatabaseError() {
     await errorContext.close()
 }
 
+// Affichage graphique coupé par le navigateur (fréquent sur iPhone) : sans rechargement, l'écran resterait blanc.
+async function checkDisplayLost() {
+    const lostContext = await browser.newContext({ serviceWorkers: 'block', locale: 'en-US' })
+    const lostPage = await lostContext.newPage()
+    await lostPage.addInitScript(() => {
+        const getContext = HTMLCanvasElement.prototype.getContext
+        window.displays = new Set()
+        HTMLCanvasElement.prototype.getContext = function (type, ...options) {
+            const display = getContext.call(this, type, ...options)
+            if (type.startsWith('webgl') && display) window.displays.add(display)
+            return display
+        }
+    })
+    await lostPage.goto(`http://localhost:${port}/#joueurs`)
+    const players = lostPage.getByRole('tab', { name: 'Players', selected: true })
+    const shown = () => players.waitFor({ state: 'attached', timeout: 30000 }).then(() => true, () => false)
+    if (!(await shown())) problems.push('Adresse #joueurs : écran des joueurs absent')
+    // Deux fois : la seconde coupure, trop proche, attend avant de recharger.
+    for (const attempt of [1, 2]) {
+        const reloaded = lostPage.waitForEvent('load', { timeout: 20000 }).then(() => true, () => false)
+        await lostPage.evaluate(() => window.displays.forEach((d) => d.getExtension('WEBGL_lose_context').loseContext()))
+        if (!(await reloaded)) problems.push(`Affichage coupé (${attempt}) : page non rechargée`)
+        if (!(await shown())) problems.push(`Affichage coupé (${attempt}) : écran des joueurs non rouvert`)
+    }
+    await lostContext.close()
+}
+
 try {
     await checkSlowNetwork()
     await checkDatabaseError()
+    await checkDisplayLost()
     await page.goto(`http://localhost:${port}/`)
     if (!(await page.evaluate(() => crossOriginIsolated))) problems.push('Page non isolée (en-têtes COOP/COEP)')
     if (!(await waitForDatabase())) problems.push('Base skyjobar.db absente de l\'OPFS')

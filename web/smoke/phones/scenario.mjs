@@ -24,6 +24,11 @@ export const READ_SCREEN = `
     if (document.body) walk(document.body)
     return { elements: found, height: innerHeight, width: innerWidth }`
 
+const COLLECT_ERRORS = `
+    if (window.scenarioErrors) return
+    window.scenarioErrors = []
+    addEventListener('error', (e) => window.scenarioErrors.push(e.message + ' ' + String(e.error?.stack).slice(0, 300)))`
+
 export async function play(phone, server) {
     // Pendant un chargement, la page peut disparaître en pleine lecture : on relit.
     const readScreen = async (attempts = 5) => {
@@ -38,10 +43,13 @@ export async function play(phone, server) {
     const step = async (name, action) => {
         const startedAt = Date.now()
         try {
+            // Relu dans la page en cas d'échec.
+            await phone.evaluate?.(COLLECT_ERRORS).catch(() => {})
             await action()
             console.log(`✓ ${name} (${((Date.now() - startedAt) / 1000).toFixed(1)} s)`)
         } catch (error) {
             const screen = await readScreen().catch(() => null)
+            console.log(`Erreurs : ${await phone.evaluate?.('return JSON.stringify(window.scenarioErrors)').catch(String)}`)
             console.log(`Écran : ${screen?.elements.map((e) => `[${e.role}] ${e.text}`).join(' | ')}`)
             await phone.screenshot('echec').catch(() => {})
             throw new Error(`${name} : ${error.message}`)
@@ -49,7 +57,8 @@ export async function play(phone, server) {
     }
 
     // Attend qu'un élément soit affiché ; l'écran défile s'il est plus bas.
-    async function see(text, { role, notRole, timeout = 40000 } = {}) {
+    // Délai long : sur un simulateur lent, un rechargement de la page prend plus d'une minute.
+    async function see(text, { role, notRole, timeout = 90000 } = {}) {
         const matches = text instanceof RegExp ? (t) => text.test(t) : (t) => t === text
         const deadline = Date.now() + timeout
         while (Date.now() < deadline) {

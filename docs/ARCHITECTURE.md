@@ -68,10 +68,11 @@ Décisions : [ADR 0004](adr/0004-version-web.md) et [ADR 0005](adr/0005-telephon
 - **Démarrage** (`web/…/Main.kt`) : `DatabaseGate` ouvre la base avant l'appli, ou affiche `DatabaseErrorScreen`.
 - **Base** : même Room que sur Android, avec SQLite en WebAssembly dans un worker (`web/worker`), enregistrée dans le stockage privé du site (OPFS). Le site doit être servi avec les en-têtes de `_headers`, sinon la base ne s'ouvre pas.
 - **Navigateur** : `skyjobar-web.js` regroupe ce qui passe par ses API (fichiers, installation, protection des données, mise à jour). Kotlin l'appelle par `SkyjobarWebApi` ; `WebPlatformFeatures` en fait un `PlatformFeatures`.
+- **Affichage perdu** : Compose ne rétablit pas un contexte WebGL coupé par le navigateur, et l'écran resterait blanc. `skyjobar-web.js` recharge alors la page.
 - **Hors ligne** (`sw.js`) : à la compilation, la liste des fichiers et une empreinte de leur contenu sont écrites dans le site. Une nouvelle empreinte signale une nouvelle version, donc le bandeau.
 - **Adresse** : `bindToBrowserNavigation` relie la navigation à l'historique du navigateur. Il est appelé une fois le graphe créé, sinon l'écran indiqué par l'adresse est perdu au rechargement.
 - **Version** : `AppInfo.VERSION`, générée depuis `skyjobar.version` (`gradle.properties`).
-- **Tests** : `web/smoke/smoke.mjs` (démarrage, base gardée, fichiers hors ligne, base refusée) à chaque passage de `web.yml` ; `web/smoke/phones` joue une partie complète sur téléphones simulés, à la demande.
+- **Tests** : `web/smoke/smoke.mjs` (démarrage, base gardée, fichiers hors ligne, base refusée, affichage coupé) à chaque passage de `web.yml` ; `web/smoke/phones` joue une partie complète sur téléphones simulés, à la demande.
 - **Mise en ligne** (`web.yml`) : Cloudflare Pages. Release : `skyjobar.pages.dev` ; `main` : `main.skyjobar.pages.dev` ; PR : `pr-<numéro>.skyjobar.pages.dev`.
 
 ## Ajouté plus tard
