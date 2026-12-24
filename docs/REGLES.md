@@ -134,7 +134,24 @@ Tout mode peut être modifié avant de lancer la partie.
 - Une ligne du tableau des manches garde la trace de chaque modification.
 - Deux modifications avant la même manche n'en font qu'une ; revenir aux paramètres d'avant la supprime.
 
-## 9. Exemples de référence (limite 100)
+## 9. Statistiques
+
+Par joueur, avec deux portées :
+
+- **toutes les parties** : les manches copiées dans une partie dupliquée ne comptent qu'une fois ;
+- **partie en cours** (celle de l'accueil) : toutes ses manches, copiées comprises. Indisponible si le joueur n'y figure pas.
+
+| Statistique | Calcul |
+|---|---|
+| Moyenne, médiane, écart type, meilleure et pire manche, répartition | Sur le **score retenu** : après Coup double ou doublement, avant Sauvetage et Palier. Tranches : ≤ 0, 1–10, 11–20, 21–30, 31–40, 41–60, 61 et plus |
+| Fermetures réussies | Fermetures avec strictement le plus petit score, sur toutes ses fermetures |
+| Sauvetages, Paliers, Éliminations | Nombre de fois ; une élimination compte même si le joueur revient ensuite |
+| Kits de secours reçus | Pas de kit après la dernière manche. L'utilisation n'est pas comptée |
+| Victoires, place moyenne, score final moyen, places des 10 dernières parties | Parties **terminées** où le joueur est encore présent. Une première place ex æquo est une victoire |
+
+Pour un joueur arrivé ou parti en cours de partie, seules les manches qu'il a jouées comptent.
+
+## 10. Exemples de référence (limite 100)
 
 | Total avant | Situation | Score retenu | Total après |
 |---|---|---|---|
@@ -145,6 +162,6 @@ Tout mode peut être modifié avant de lancer la partie.
 | 63 | Ne ferme pas, fait 12 | 12 | 75 → **65** |
 | 90 | Ne ferme pas, fait 11 | 11 | **101**, éliminé en Survie |
 
-## 10. Prévu pour la v2
+## 11. Prévu pour la v2
 
 Contrat et objectifs secrets.

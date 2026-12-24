@@ -7,6 +7,7 @@ import com.leclaude.skyjobar.data.repository.PlayerNameError
 import com.leclaude.skyjobar.data.repository.PlayerRepository
 import com.leclaude.skyjobar.domain.model.GameSettings
 import com.leclaude.skyjobar.domain.model.PlayerId
+import com.leclaude.skyjobar.feature.seats.moved
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -43,17 +44,13 @@ class NewGameViewModel(private val playerRepository: PlayerRepository, private v
     fun moveSeat(playerId: PlayerId, targetId: PlayerId) = state.update { current ->
         val from = current.seated.indexOfFirst { it.id == playerId }
         val to = current.seated.indexOfFirst { it.id == targetId }
-        if (from < 0 || to < 0) return@update current
-        val reordered = current.seated.toMutableList().apply { add(to, removeAt(from)) }
-        current.copy(seated = reordered)
+        current.copy(seated = current.seated.moved(from, to))
     }
 
     /** Déplace [playerId] d'une place ([offset] = −1 vers le haut, +1 vers le bas). */
-    fun shiftSeat(playerId: PlayerId, offset: Int) {
-        val seated = state.value.seated
-        val index = seated.indexOfFirst { it.id == playerId }
-        val target = seated.getOrNull(index + offset) ?: return
-        moveSeat(playerId, target.id)
+    fun shiftSeat(playerId: PlayerId, offset: Int) = state.update { current ->
+        val index = current.seated.indexOfFirst { it.id == playerId }
+        current.copy(seated = current.seated.moved(index, index + offset))
     }
 
     /** Ouvre ou ferme la fenêtre « Nouveau joueur ». */
@@ -73,13 +70,7 @@ class NewGameViewModel(private val playerRepository: PlayerRepository, private v
                         )
                     }
                 }
-                .onFailure { error ->
-                    val nameError = when (error) {
-                        is PlayerNameError.AlreadyUsed -> NameError.Taken(error.name)
-                        else -> NameError.Blank
-                    }
-                    state.update { it.copy(nameError = nameError) }
-                }
+                .onFailure { error -> state.update { it.copy(nameError = NameError.of(error)) } }
         }
     }
 

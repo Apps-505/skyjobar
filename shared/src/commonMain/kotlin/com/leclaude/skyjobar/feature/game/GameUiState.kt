@@ -22,6 +22,8 @@ data class GameUiState(val loading: Boolean = true, val game: GameUi? = null)
  *   l'index sert de couleur et d'ordre des colonnes.
  * @property series totaux de chaque joueur, dans l'ordre de [players].
  * @property kits kits de secours de la manche en cours.
+ * @property changes changements de paramètres, affichés dans le tableau avant leur manche.
+ * @property departed joueurs partis en cours de partie, hors classement.
  */
 data class GameUi(
     val gameId: Long,
@@ -35,6 +37,8 @@ data class GameUi(
     val winners: List<String>,
     val nextRound: Int,
     val kits: List<KitRow>,
+    val changes: List<ChangeRow>,
+    val departed: List<DepartedRow>,
 )
 
 /**
@@ -104,6 +108,10 @@ object GameUiMapper {
                 everyone.filter { it in progress.kitHolders }.map { player ->
                     KitRow(player, names[player].orEmpty(), everyone.indexOf(player), used = player in game.usedKits)
                 }
+            },
+            changes = GameChangesMapper.map(game, names),
+            departed = progress.departed.map { (player, total) ->
+                DepartedRow(player, names[player].orEmpty(), everyone.indexOf(player), total)
             },
         )
     }

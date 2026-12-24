@@ -12,6 +12,7 @@ import com.leclaude.skyjobar.domain.model.GameEnd
 import com.leclaude.skyjobar.domain.model.GameLimits
 import com.leclaude.skyjobar.domain.model.GameMode
 import com.leclaude.skyjobar.domain.model.GameSettings
+import com.leclaude.skyjobar.feature.rules.modeName
 import com.leclaude.skyjobar.resources.Res
 import com.leclaude.skyjobar.resources.app_name
 import com.leclaude.skyjobar.resources.game_rounds
@@ -42,11 +43,7 @@ fun ModeSection(settings: GameSettings, onSettings: (GameSettings) -> Unit, modi
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
         SectionTitle(stringResource(Res.string.new_game_mode))
         ChoiceRow(
-            options = listOf(
-                GameMode.CLASSIC to stringResource(Res.string.mode_classic),
-                GameMode.SKYJOBAR to stringResource(Res.string.app_name),
-                GameMode.SURVIVAL to stringResource(Res.string.variant_survival),
-            ),
+            options = GameMode.entries.map { it to modeName(it) },
             selected = mode,
             onSelect = { onSettings(it.settings) },
         )

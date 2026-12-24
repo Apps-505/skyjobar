@@ -1,5 +1,6 @@
 package com.leclaude.skyjobar.feature.game
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -20,6 +21,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -30,6 +32,7 @@ import com.leclaude.skyjobar.resources.game_at_limit
 import com.leclaude.skyjobar.resources.game_eliminated
 import com.leclaude.skyjobar.resources.game_kit_hint
 import com.leclaude.skyjobar.resources.game_kit_used
+import com.leclaude.skyjobar.resources.game_player_stats
 import com.leclaude.skyjobar.resources.points_remaining
 import com.leclaude.skyjobar.resources.variant_rescue_kit
 import com.leclaude.skyjobar.ui.components.PlayerAvatar
@@ -40,21 +43,23 @@ import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
-internal fun RankingCard(ranking: List<GameRankingRow>) {
+internal fun RankingCard(ranking: List<GameRankingRow>, onPlayer: (PlayerId) -> Unit) {
     Card(shape = RoundedCornerShape(18.dp), modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp)) {
             ranking.forEachIndexed { index, row ->
                 if (index > 0) HorizontalDivider()
-                RankingLine(row)
+                RankingLine(row, onClick = { onPlayer(row.playerId) })
             }
         }
     }
 }
 
 @Composable
-private fun RankingLine(row: GameRankingRow) {
+private fun RankingLine(row: GameRankingRow, onClick: () -> Unit) {
     Row(
-        modifier = Modifier.padding(vertical = 10.dp),
+        modifier = Modifier
+            .clickable(onClickLabel = stringResource(Res.string.game_player_stats), onClick = onClick)
+            .padding(vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {

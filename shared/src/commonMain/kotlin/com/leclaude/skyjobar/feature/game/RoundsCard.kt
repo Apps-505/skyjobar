@@ -42,7 +42,7 @@ internal fun RoundsCard(game: GameUi, onCorrect: () -> Unit) {
     Card(shape = RoundedCornerShape(18.dp), modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             SectionTitle(stringResource(Res.string.game_rounds))
-            Hint(stringResource(Res.string.game_rounds_hint))
+            if (game.rounds.isNotEmpty()) Hint(stringResource(Res.string.game_rounds_hint))
             TableRow(label = "", columns = game.players.size) { index ->
                 Text(
                     text = game.players[index].take(NAME_ABBREVIATION),
@@ -50,6 +50,7 @@ internal fun RoundsCard(game: GameUi, onCorrect: () -> Unit) {
                 )
             }
             game.rounds.forEach { round ->
+                game.changes.firstOrNull { it.beforeRound == round.number }?.let { ChangeLine(it) }
                 HorizontalDivider()
                 val isLast = round == game.rounds.last()
                 TableRow(
@@ -69,6 +70,7 @@ internal fun RoundsCard(game: GameUi, onCorrect: () -> Unit) {
                         ),
                 ) { index -> Cell(round.cells[index]) }
             }
+            game.changes.firstOrNull { it.beforeRound == game.rounds.size + 1 }?.let { ChangeLine(it) }
             legend(game)?.let { Hint(it) }
         }
     }

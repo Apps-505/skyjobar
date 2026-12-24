@@ -2,7 +2,7 @@
 
 Application pour **compter les points au Skyjo**, avec des variantes maison. Android d'abord, puis version web installable, utilisable hors ligne.
 
-> État actuel : une partie se joue de bout en bout (création, saisie, classement, correction, fin). L'historique complet, les statistiques et la modification en cours de partie arrivent ensuite.
+> État actuel : une partie se joue de bout en bout (création, saisie, classement, correction, fin). Historique, statistiques et modification en cours de partie sont en place. La sauvegarde et la version web arrivent ensuite.
 
 ## Avancement
 
@@ -10,7 +10,7 @@ Application pour **compter les points au Skyjo**, avec des variantes maison. And
 |---|---|---|
 | 1. Socle | Structure, règles des agents, CI | En place |
 | 2. Calcul des scores | Toutes les règles et leurs tests | En place |
-| 3. Appli complète | Joueurs, parties, modes, saisie, classement, correction, rappel des règles, graphe, historique, statistiques | En cours (partie jouable ; restent historique, statistiques et modification en cours de partie) |
+| 3. Appli complète | Joueurs, parties, modes, saisie, classement, correction, rappel des règles, graphe, historique, statistiques | En place |
 | 4. Sauvegarde et web | Export, import, version web hors ligne et installable | À faire |
 
 ## Prérequis
@@ -25,7 +25,7 @@ JDK 17, SDK Android 37.1. Appareil ou émulateur : Android 12 (API 31) minimum.
 ./gradlew :domain:koverHtmlReport            # couverture : domain/build/reports/kover/html/
 ./gradlew :app:verifyRoborazziDebug          # tests unitaires et d'écran (comparaison aux références)
 ./gradlew :app:recordRoborazziDebug          # tests d'écran (nouvelles références)
-./gradlew connectedDebugAndroidTest          # tests de la base et de la fenêtre « Nouveau joueur » (appareil ou émulateur)
+./gradlew connectedDebugAndroidTest          # tests de la base et des fenêtres avec saisie (appareil ou émulateur)
 ./gradlew :shared:compileKotlinWasmJs        # le code commun compile pour le web
 ./gradlew ktlintCheck detekt lintDebug       # style et analyse statique
 CI=true ./gradlew assembleDebug              # comme la CI : les avertissements du compilateur sont bloquants
