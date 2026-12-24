@@ -1,7 +1,47 @@
 # Skyjobar
 
-Application pour **compter les points au Skyjo**, avec des variantes maison. Android et version web installable, utilisable hors ligne.
+Application pour **compter les points au Skyjo**, avec des variantes maison. Android d'abord, puis version web installable, utilisable hors ligne.
 
-> État actuel : spécification de la v1 rédigée, développement pas encore commencé.
+> État actuel : socle technique. L'appli affiche un accueil provisoire ; on ne peut pas encore jouer.
 
-Les règles fonctionnelles, qui font foi, sont dans [docs/REGLES.md](docs/REGLES.md).
+## Avancement
+
+| Étape | Contenu | État |
+|---|---|---|
+| 1. Socle | Structure, règles des agents, CI | En place |
+| 2. Calcul des scores | Toutes les règles et leurs tests | À faire |
+| 3. Appli complète | Joueurs, parties, modes, saisie, classement, correction, rappel des règles, graphe, historique, statistiques | À faire |
+| 4. Sauvegarde et web | Export, import, version web hors ligne et installable | À faire |
+
+## Prérequis
+
+JDK 17, SDK Android 37.1. Appareil ou émulateur : Android 12 (API 31) minimum.
+
+## Commandes
+
+```bash
+./gradlew assembleDebug                      # APK de debug : app/build/outputs/apk/debug/
+./gradlew :domain:allTests                   # tests des règles (JVM et WebAssembly)
+./gradlew :domain:koverHtmlReport            # couverture : domain/build/reports/kover/html/
+./gradlew :app:verifyRoborazziDebug          # tests unitaires et d'écran (comparaison aux références)
+./gradlew :app:recordRoborazziDebug          # tests d'écran (nouvelles références)
+./gradlew :shared:compileKotlinWasmJs        # le code commun compile pour le web
+./gradlew ktlintCheck detekt lintDebug       # style et analyse statique
+CI=true ./gradlew assembleDebug              # comme la CI : les avertissements du compilateur sont bloquants
+```
+
+Sans ordinateur : chaque passage de la CI produit un APK de debug, dans l'onglet **Actions** de GitHub (artefact `skyjobar-debug-apk`).
+
+## Organisation du code
+
+```
+domain/   Kotlin Multiplatform (JVM + WebAssembly) : règles du jeu
+shared/   Kotlin Multiplatform (Android + WebAssembly), Compose Multiplatform : écrans, thème, textes (anglais, français)
+app/      Application Android : point d'entrée, tests d'écran
+```
+
+Règles fonctionnelles, qui font foi : [docs/REGLES.md](docs/REGLES.md). Choix techniques : [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). Règles de travail des agents : [AGENTS.md](AGENTS.md).
+
+## Licence
+
+Tous droits réservés : voir [`LICENSE`](LICENSE). Les polices Inter et Space Grotesk sont sous licence OFL ([docs/licenses/](docs/licenses/)).

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_tagline">Les scores, avec les règles de la maison</string>
+    <string name="home_coming_soon">Les parties arrivent dans la prochaine version.</string>
+</resources>

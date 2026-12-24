@@ -1,0 +1,35 @@
+# Fichier commun aux applis d'Apps-505. Référence : configs/detekt.yml du repo standards.
+# Ne pas le modifier ici : la CI le compare à la référence (RULES.md, § 5).
+# Appliqué par-dessus la configuration par défaut de detekt. Besoin propre à une appli : @Suppress
+# à l'endroit concerné, avec sa raison en commentaire.
+
+complexity:
+  TooManyFunctions:
+    # Les implémentations d'interfaces (dépôts) ne comptent que leurs fonctions propres.
+    ignoreOverridden: true
+    # Un ViewModel expose une fonction par action de l'écran.
+    thresholdInClasses: 15
+    # Un dépôt expose une fonction par opération sur les données.
+    thresholdInInterfaces: 15
+  # Écrans Compose : beaucoup de paramètres (état et événements), fonctions parfois longues.
+  LongParameterList:
+    # Les paramètres avec valeur par défaut (options facultatives) ne comptent pas.
+    ignoreDefaultParameters: true
+    ignoreAnnotated: ['Composable']
+  LongMethod:
+    ignoreAnnotated: ['Composable']
+  CyclomaticComplexMethod:
+    ignoreAnnotated: ['Composable']
+
+naming:
+  FunctionNaming:
+    ignoreAnnotated: ['Composable']
+
+style:
+  MagicNumber:
+    ignorePropertyDeclaration: true
+    ignoreCompanionObjectPropertyDeclaration: true
+    ignoreAnnotated: ['Preview']
+  UnusedPrivateMember:
+    # Les aperçus Compose ne sont appelés que par l'éditeur.
+    ignoreAnnotated: ['Preview']
