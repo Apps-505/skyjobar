@@ -45,3 +45,4 @@ rootProject.name = "Skyjobar"
 include(":app")
 include(":domain")
 include(":shared")
+include(":web")

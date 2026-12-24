@@ -1,0 +1,10 @@
+{
+  "name": "sqlite-wasm-worker",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Web Worker SQLite (WASM, OPFS) pour WebWorkerSQLiteDriver, d'après l'exemple d'AndroidX",
+  "license": "Apache-2.0",
+  "dependencies": {
+    "@sqlite.org/sqlite-wasm": "3.55.0-build1"
+  }
+}

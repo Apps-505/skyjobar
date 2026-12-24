@@ -11,6 +11,29 @@ plugins {
     alias(libs.plugins.room3)
 }
 
+/** Génère AppInfo.kt : la version (`skyjobar.version` de gradle.properties), affichée dans « À propos ». */
+val generateAppInfo = tasks.register("generateAppInfo") {
+    val version = providers.gradleProperty("skyjobar.version")
+    val output = layout.buildDirectory.dir("generated/appinfo/commonMain/kotlin")
+    inputs.property("version", version)
+    outputs.dir(output)
+    doLast {
+        val file = output.get().file("com/leclaude/skyjobar/AppInfo.kt").asFile
+        file.parentFile.mkdirs()
+        file.writeText(
+            """
+            |package com.leclaude.skyjobar
+            |
+            |/** Fichier généré par la tâche Gradle generateAppInfo : ne pas modifier. */
+            |object AppInfo {
+            |    const val VERSION = "${version.get()}"
+            |}
+            |
+            """.trimMargin(),
+        )
+    }
+}
+
 kotlin {
     jvmToolchain(17)
 
@@ -31,13 +54,20 @@ kotlin {
         androidResources.enable = true
     }
 
-    // Navigateur (WebAssembly) : la version web arrive à l'étape 4 ; le code commun doit déjà compiler pour cette cible.
+    // Navigateur (WebAssembly) : version web, module web.
     @OptIn(ExperimentalWasmDsl::class)
     wasmJs {
         browser()
     }
 
     sourceSets {
+        // Version de l'application, générée depuis gradle.properties (AppInfo.VERSION).
+        commonMain {
+            kotlin.srcDir(generateAppInfo)
+        }
+        wasmJsMain.dependencies {
+            implementation(libs.kotlinx.browser)
+        }
         androidMain.dependencies {
             // Sélecteurs de documents et feuille de partage (sauvegarde).
             implementation(libs.androidx.activity.compose)

@@ -17,6 +17,8 @@ Toutes les évolutions notables du projet. Format : [Keep a Changelog](https://k
 - Modification d'une partie en cours : joueurs, ordre, fin de partie et variantes, avec une trace dans le tableau des manches.
 - Joueurs et statistiques, pour la partie en cours ou toutes les parties.
 - Sauvegarde : export, partage, import (fusion ou remplacement), rappel, sauvegarde automatique en fin de partie et restauration au démarrage.
+- Version web : installable sur l'écran d'accueil (Android et iPhone), utilisable hors ligne, avec un bandeau quand une nouvelle version est disponible.
+- « À propos » : version, licences et politique de confidentialité.
 
 ### Projet
 
@@ -24,3 +26,4 @@ Toutes les évolutions notables du projet. Format : [Keep a Changelog](https://k
 - Socle technique : modules `domain`, `shared` et `app`, thème prune et ambre, textes français et anglais, accueil provisoire, CI (ADR 0001).
 - Base Room 3, Koin et tests sur émulateur dans la CI (ADR 0002).
 - Format de sauvegarde JSON version 1 et schéma de base version 2 (ADR 0003).
+- Module `web`, test de fumée et mise en ligne sur Cloudflare Pages (ADR 0004) ; essais sur téléphones simulés (ADR 0005).

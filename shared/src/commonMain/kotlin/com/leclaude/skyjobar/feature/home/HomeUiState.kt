@@ -84,3 +84,6 @@ object HomeUiMapper {
         )
     }
 }
+
+/** Fenêtre ouverte depuis le menu ⋮ de l'accueil. */
+internal enum class HomeDialog { ABOUT, IOS_INSTALL }

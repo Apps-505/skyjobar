@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -24,7 +25,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.heading
@@ -101,6 +104,7 @@ fun HomeRoute(
             onMessageShown = backupViewModel::messageShown,
             onChooseAutoFile = { launchers.chooseAutoTarget(backupViewModel.suggestedFileName()) },
             onEnablePropose = backupViewModel::enableProposeBackup,
+            onInstall = backupViewModel::install,
             onStartWithout = backupViewModel::startWithoutRestore,
             onStorageWarningSeen = backupViewModel::storageWarningSeen,
         ),
@@ -119,6 +123,7 @@ fun HomeScreen(
     backupActions: BackupActions = BackupActions(),
 ) {
     val snackbar = remember { SnackbarHostState() }
+    var dialog by remember { mutableStateOf<HomeDialog?>(null) }
     backup.message?.let { message ->
         val text = backupMessageText(message)
         LaunchedEffect(message) {
@@ -145,7 +150,7 @@ fun HomeScreen(
                             .weight(1f)
                             .semantics { heading() },
                     )
-                    HomeMenu(state.themeMode, onThemeMode, backup, backupActions)
+                    HomeMenu(state.themeMode, onThemeMode, backup, backupActions, onDialog = { dialog = it })
                 }
             }
             homeNotices(backup, backupActions)
@@ -169,6 +174,7 @@ fun HomeScreen(
         }
     }
     backup.importRequest?.let { ImportDialog(it, backupActions) }
+    HomeDialogs(dialog, onDismiss = { dialog = null })
 }
 
 @Composable

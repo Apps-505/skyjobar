@@ -5,14 +5,19 @@ documentation tools/[^/]+/README\.md
 
 # Compilé et testé, mais sans effet sur la base de données, donc sans tests sur émulateur.
 # Attention : ui/icons (tirage des icônes) et domain (règles) servent à la base, ils ne sont pas listés.
+sans-base web/.*
+sans-base kotlin-js-store/.*
 sans-base app/src/test/.*
 sans-base domain/src/commonTest/.*
+sans-base shared/src/wasmJsMain/.*
 sans-base shared/src/commonMain/composeResources/.*
 sans-base shared/src/[^/]+/kotlin/com/leclaude/skyjobar/feature/.*
 sans-base shared/src/[^/]+/kotlin/com/leclaude/skyjobar/ui/(components|format|navigation|theme)/.*
+sans-base \.github/workflows/web\.yml
 
 # Classement attendu, vérifié à chaque passage : exemple <compilation> <émulateur> <fichiers>
 exemple false false README.md docs/REGLES.md docs/adr/0001-reprise-de-papayo-reloaded.md tools/player-icons/README.md
+exemple true false web/worker/worker.js web/smoke/package.json kotlin-js-store/wasm/yarn.lock .github/workflows/web.yml
 exemple true false shared/src/commonMain/kotlin/com/leclaude/skyjobar/ui/theme/Theme.kt app/src/test/snapshots/a.png
 exemple true true shared/src/commonMain/kotlin/com/leclaude/skyjobar/feature/home/HomeScreen.kt shared/src/commonMain/kotlin/com/leclaude/skyjobar/data/db/Entities.kt
 exemple true true shared/src/commonMain/kotlin/com/leclaude/skyjobar/ui/icons/PlayerIcons.kt

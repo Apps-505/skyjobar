@@ -34,7 +34,7 @@ class RoundScorerTest {
         return RoundScorer(settings).score(mapOf(ALICE to before, BOB to 0), input).getValue(ALICE)
     }
 
-    // Exemples de référence : docs/REGLES.md, § 11.
+    // Exemples de référence : docs/REGLES.md, § 12.
 
     @Test
     fun failedClosingReachingTheLimitIsRescued() {

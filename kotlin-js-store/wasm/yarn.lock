@@ -6,3 +6,13 @@
   version "6.3.2"
   resolved "https://registry.yarnpkg.com/@js-joda/core/-/core-6.3.2.tgz#0f8e267123c0a7edb460aa920d805367006c2480"
   integrity sha512-BVsYu84Gut8YTNR1v5/PnifmqXv4SVcfA/hVIM/mXADZfIocip/DfNppBtv+4am5hGH1XuH6FSoU8OHkBvZMeA==
+
+"@sqlite.org/sqlite-wasm@3.55.0-build1":
+  version "3.55.0-build1"
+  resolved "https://registry.yarnpkg.com/@sqlite.org/sqlite-wasm/-/sqlite-wasm-3.55.0-build1.tgz#a06c7a5552aa99f2f698ee5cf455e484c0544047"
+  integrity sha512-2ajHNbyUy2uYQRSRJzHOV/AofeV2Cf0EuXg/3oCvlvJa7QXurx2BEn5YiDsCpnUcilXbtc178Tf5um1ZpYZ5BA==
+
+"sqlite-wasm-worker@file:../../web/worker":
+  version "0.0.0"
+  dependencies:
+    "@sqlite.org/sqlite-wasm" "3.55.0-build1"

@@ -1,19 +1,17 @@
 package com.leclaude.skyjobar.ui.navigation
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -21,6 +19,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.unit.dp
+import androidx.navigation.NavController
 import androidx.navigation.NavDestination
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavDestination.Companion.hierarchy
@@ -57,7 +56,7 @@ import kotlin.reflect.KClass
 
 /**
  * Destinations de l'application. Les noms des propriétés sont ceux lus par les ViewModels.
- * Les noms de série (@SerialName) formeront l'adresse affichée par le navigateur dans la version web (#partie/12).
+ * Les noms de série (@SerialName) forment l'adresse affichée par le navigateur dans la version web (#partie/12).
  */
 @Serializable
 @SerialName("accueil")
@@ -108,8 +107,9 @@ private enum class TopLevel(
 /** Largeur maximale du contenu : sur grand écran (navigateur, tablette), les écrans restent lisibles et centrés. */
 private val MaxContentWidth = 640.dp
 
+/** [onNavHostReady] : appelé une fois le graphe créé (la version web y relie l'historique du navigateur). */
 @Composable
-fun SkyjobarNavHost(modifier: Modifier = Modifier) {
+fun SkyjobarNavHost(modifier: Modifier = Modifier, onNavHostReady: suspend (NavController) -> Unit = {}) {
     val navController = rememberNavController()
     val backStackEntry by navController.currentBackStackEntryAsState()
     val destination = backStackEntry?.destination
@@ -138,6 +138,8 @@ fun SkyjobarNavHost(modifier: Modifier = Modifier) {
                 topLevelScreens(navController)
                 gameScreens(navController)
             }
+            // Après NavHost, qui crée le graphe : la version web retrouve ainsi l'écran indiqué par l'adresse.
+            LaunchedEffect(navController) { onNavHostReady(navController) }
         }
     }
 }
