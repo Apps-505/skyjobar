@@ -161,8 +161,13 @@ export async function play(phone, server) {
 
     if (phone.evaluate) {
         await step('Recharger la page garde l\'écran ouvert', async () => {
-            await phone.evaluate('setTimeout(() => location.reload(), 200)')
-            await sleep(2000)
+            await phone.evaluate('window.beforeReload = true; setTimeout(() => location.reload(), 200)')
+            // Attendre la nouvelle page : un téléphone lent affiche encore l'ancienne pendant quelques secondes.
+            const deadline = Date.now() + 90000
+            while (await phone.evaluate('return window.beforeReload === true').catch(() => true)) {
+                if (Date.now() > deadline) throw new Error('page non rechargée')
+                await sleep(500)
+            }
             await see('Saisir la manche 2', { timeout: 60000 })
         })
     }
