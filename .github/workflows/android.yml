@@ -22,6 +22,7 @@ jobs:
     timeout-minutes: 5
     outputs:
       code: ${{ steps.portee.outputs.code }}
+      base: ${{ steps.portee.outputs.base }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -72,6 +73,11 @@ jobs:
       - name: Unit and screenshot tests
         run: ./gradlew :domain:allTests :app:verifyRoborazziDebug
 
+      # Le schéma Room exporté à la compilation doit être enregistré dans le dépôt (tests de migration).
+      - uses: Apps-505/standards/.github/actions/verifier-schema-room@main
+        with:
+          dossier: shared/schemas
+
       - name: Code commun pour le web (WebAssembly)
         run: ./gradlew :shared:compileKotlinWasmJs
 
@@ -100,3 +106,21 @@ jobs:
             domain/build/reports/
             build/reports/
             app/build/outputs/roborazzi/
+            shared/schemas/
+
+  # Tests instrumentés (base Room) sur un émulateur Android 12.
+  instrumented:
+    needs: portee
+    # Sauté, un job exigé compte comme réussi : on ne saute que sur un « false » explicite, jamais si « portee » échoue.
+    if: ${{ !cancelled() && needs.portee.outputs.base != 'false' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: Apps-505/standards/.github/actions/preparer-gradle@main
+
+      - uses: Apps-505/standards/.github/actions/tests-emulateur@main
+        with:
+          rapports: app/build/reports/androidTests/
+          nom-artefact: instrumented-reports

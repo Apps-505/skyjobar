@@ -5,5 +5,6 @@ Chaque décision structurante est notée dans un fichier numéroté : contexte, 
 | N° | Décision | Statut |
 |---|---|---|
 | [0001](0001-reprise-de-papayo-reloaded.md) | Reprise de l'architecture de papayo-reloaded | Acceptée |
+| [0002](0002-room-3-et-koin.md) | Room 3 et Koin | Acceptée |
 
 Modèle d'une nouvelle fiche : [template.md](template.md).

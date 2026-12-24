@@ -28,6 +28,8 @@ android {
         versionCode = providers.gradleProperty("skyjobar.versionCode").map(String::toInt).getOrElse(1)
         // versionName : étiquette vX.Y.Z à la release (-Pskyjobar.version), sinon la valeur de gradle.properties.
         versionName = providers.gradleProperty("skyjobar.version").get()
+
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
     signingConfigs {
@@ -112,6 +114,11 @@ dependencies {
     debugImplementation(libs.androidx.compose.ui.tooling)
     debugImplementation(libs.androidx.compose.ui.test.manifest)
 
+    implementation(libs.androidx.sqlite.framework)
+    implementation(platform(libs.koin.bom))
+    implementation(libs.koin.android)
+    implementation(libs.kotlinx.coroutines.android)
+
     testImplementation(libs.junit)
     testImplementation(libs.kotlin.test)
     testImplementation(platform(libs.androidx.compose.bom))
@@ -121,4 +128,14 @@ dependencies {
     testImplementation(libs.roborazzi.compose)
     testImplementation(libs.roborazzi.junit.rule)
     testImplementation(libs.androidx.test.ext.junit)
+    testImplementation(libs.kotlinx.coroutines.test)
+    testImplementation(libs.koin.test)
+    // Lecture des ressources Compose (icônes) dans les tests.
+    testImplementation(libs.compose.mp.resources)
+
+    androidTestImplementation(libs.androidx.test.core)
+    androidTestImplementation(libs.androidx.test.runner)
+    androidTestImplementation(libs.androidx.test.ext.junit)
+    androidTestImplementation(libs.kotlin.test.junit)
+    androidTestImplementation(libs.kotlinx.coroutines.test)
 }

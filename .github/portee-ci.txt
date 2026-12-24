@@ -1,9 +1,25 @@
 # Ce que la CI peut éviter sur une PR. Format : action portee-ci du repo Apps-505/standards.
 # Dans le doute, ne rien ajouter : un fichier non listé lance tous les tests.
-# Pas encore de base de données, donc pas de chemins « sans-base » propres à l'appli.
+
+documentation tools/[^/]+/README\.md
+
+# Compilé et testé, mais sans effet sur la base de données, donc sans tests sur émulateur.
+# Attention : ui/icons (tirage des icônes) et domain (règles) servent à la base, ils ne sont pas listés.
+sans-base app/src/test/.*
+sans-base domain/src/commonTest/.*
+sans-base shared/src/commonMain/composeResources/.*
+sans-base shared/src/[^/]+/kotlin/com/leclaude/skyjobar/feature/.*
+sans-base shared/src/[^/]+/kotlin/com/leclaude/skyjobar/ui/(components|format|navigation|theme)/.*
 
 # Classement attendu, vérifié à chaque passage : exemple <compilation> <émulateur> <fichiers>
-exemple false false README.md docs/REGLES.md docs/adr/0001-reprise-de-papayo-reloaded.md
+exemple false false README.md docs/REGLES.md docs/adr/0001-reprise-de-papayo-reloaded.md tools/player-icons/README.md
+exemple true false shared/src/commonMain/kotlin/com/leclaude/skyjobar/ui/theme/Theme.kt app/src/test/snapshots/a.png
+exemple true true shared/src/commonMain/kotlin/com/leclaude/skyjobar/feature/home/HomeScreen.kt shared/src/commonMain/kotlin/com/leclaude/skyjobar/data/db/Entities.kt
+exemple true true shared/src/commonMain/kotlin/com/leclaude/skyjobar/ui/icons/PlayerIcons.kt
+exemple true true shared/schemas/x/1.json
 exemple true true domain/src/commonMain/kotlin/com/leclaude/skyjobar/domain/model/GameLimits.kt
 exemple true true gradle/libs.versions.toml
 exemple true true .github/workflows/android.yml
+exemple true true .github/portee-ci.txt
+exemple true true app/src/androidTest/java/T.kt
+exemple true true nouveau-module/README.txt
