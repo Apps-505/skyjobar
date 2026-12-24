@@ -6,9 +6,13 @@ Toutes les évolutions notables du projet. Format : [Keep a Changelog](https://k
 
 ### Ajouté
 
-- Calcul des scores : fermeture, Coup double, Sauvetage, Paliers, Survie, Kit de secours, fins de partie, classement et modes prêts à jouer. Pas encore relié à l'écran.
-- Enregistrement des joueurs et des parties, avec reprise, copie et modification en cours de partie. Pas encore relié à l'écran.
+- Calcul des scores : fermeture, Coup double, Sauvetage, Paliers, Survie, Kit de secours, fins de partie, classement et modes prêts à jouer.
+- Enregistrement des joueurs et des parties, dans la base du téléphone (reprise, copie et modification en cours de partie : pas encore reliées à l'écran).
 - Icônes des joueurs : animaux, plantes et objets.
+- Accueil : partie en cours, dernières parties, choix du thème.
+- Nouvelle partie : joueurs, mode, fin de partie et variantes ; les derniers choix sont proposés de nouveau.
+- Partie : classement, kits de secours, courbe de progression, tableau des manches et rappel des règles.
+- Saisie d'une manche avec résultat calculé au fur et à mesure, correction et annulation de la dernière manche.
 
 ### Projet
 

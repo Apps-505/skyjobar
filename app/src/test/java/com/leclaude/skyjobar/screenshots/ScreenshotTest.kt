@@ -1,13 +1,18 @@
 package com.leclaude.skyjobar.screenshots
 
+import androidx.activity.compose.setContent
+import androidx.compose.foundation.background
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onRoot
 import com.github.takahirom.roborazzi.ExperimentalRoborazziApi
 import com.github.takahirom.roborazzi.captureRoboImage
 import com.github.takahirom.roborazzi.captureScreenRoboImage
+import com.leclaude.skyjobar.testing.SampleGames
+import com.leclaude.skyjobar.ui.icons.LocalPlayerIcons
 import com.leclaude.skyjobar.ui.theme.SkyjobarTheme
 import org.junit.Rule
 import org.robolectric.annotation.GraphicsMode
@@ -32,7 +37,9 @@ abstract class ScreenshotTest {
     ) {
         composeRule.setContent {
             SkyjobarTheme(darkTheme = darkTheme) {
-                Surface(color = MaterialTheme.colorScheme.background, content = content)
+                CompositionLocalProvider(LocalPlayerIcons provides SampleGames.icons) {
+                    Surface(color = MaterialTheme.colorScheme.background, content = content)
+                }
             }
         }
         val path = "src/test/snapshots/$name.png"
