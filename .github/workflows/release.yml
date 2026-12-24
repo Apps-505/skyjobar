@@ -1,0 +1,24 @@
+name: Release
+
+# Publier une Release GitHub (étiquette vX.Y.Z) compile les APK et les joint à la Release.
+# Workflow commun aux applis d'Apps-505 : release-android.yml du repo standards (procédure de publication dans son README).
+# Lancé à la main (onglet Actions) ou par une PR qui modifie ce fichier : essai à blanc, APK dans les artefacts.
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+  pull_request:
+    paths: [.github/workflows/release.yml]
+
+permissions:
+  contents: write
+
+jobs:
+  apk:
+    uses: Apps-505/standards/.github/workflows/release-android.yml@main
+    with:
+      appli: skyjobar
+      verifications: ktlintCheck detekt :domain:allTests :app:verifyRoborazziDebug lintDebug
+      propriete-version-name: skyjobar.version
+      propriete-version-code: skyjobar.versionCode
+    secrets: inherit

@@ -2,7 +2,7 @@
 
 Application pour **compter les points au Skyjo**, avec des variantes maison. Android d'abord, puis version web installable, utilisable hors ligne.
 
-> État actuel : une partie se joue de bout en bout (création, saisie, classement, correction, fin). Historique, statistiques et modification en cours de partie sont en place. La sauvegarde et la version web aussi. Reste la publication.
+> État actuel : une partie se joue de bout en bout (création, saisie, classement, correction, fin). Historique, statistiques et modification en cours de partie sont en place. La sauvegarde et la version web aussi. Aucune version n'est encore publiée.
 
 ## Avancement
 
@@ -13,7 +13,7 @@ Application pour **compter les points au Skyjo**, avec des variantes maison. And
 | 3. Appli complète | Joueurs, parties, modes, saisie, classement, correction, rappel des règles, graphe, historique, statistiques | En place |
 | 4. Sauvegarde et web | Export, import, sauvegarde automatique en fin de partie | En place |
 | | Version web hors ligne et installable | En place |
-| | Publication des versions | À faire |
+| | Publication des versions par une Release GitHub | En place |
 
 ## Prérequis
 
@@ -57,6 +57,24 @@ tools/    Générateur des icônes de joueurs
 ```
 
 Guide utilisateur : [docs/GUIDE.md](docs/GUIDE.md). Règles fonctionnelles, qui font foi : [docs/REGLES.md](docs/REGLES.md). Choix techniques : [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). Règles de travail des agents : [AGENTS.md](AGENTS.md).
+
+## Versions et Releases
+
+- `versionCode` : nombre de commits, calculé par la CI. `versionName` : l'étiquette de la Release ; entre deux Releases, `skyjobar.version` dans `gradle.properties`.
+
+1. Un agent prépare la version : section « Non publié » du CHANGELOG passée sous son numéro, `skyjobar.version` mis à ce numéro.
+2. Sur GitHub, *Releases* → *Draft a new release* : créer l'étiquette `vX.Y.Z`, *Generate release notes*, puis *Publish release*. `release.yml` vérifie, compile et joint les APK ; `web.yml` met la version web en production. Une pré-version (*Set as a pre-release*) reçoit les APK mais n'est pas mise en ligne.
+
+Procédure détaillée : [README du repo standards](https://github.com/Apps-505/standards#publier-une-version-depuis-un-téléphone).
+
+### Signature
+
+- **Clé de test** : secrets de l'organisation `DEBUG_KEYSTORE_BASE64` et `DEBUG_KEYSTORE_PASSWORD`, à rendre accessibles à ce dépôt. Un nouvel APK s'installe alors par-dessus le précédent sans perdre les données. Sans eux, la CI de `main` et `release.yml` échouent ; une PR est compilée avec une clé jetable.
+- **Clé de publication** : secrets du dépôt `RELEASE_KEYSTORE_BASE64`, `RELEASE_KEYSTORE_PASSWORD`, `RELEASE_KEY_ALIAS`, `RELEASE_KEY_PASSWORD`. Sans eux, seul l'APK de test est joint à la Release.
+
+### Dépendances
+
+Dependabot propose chaque semaine une PR pour Gradle, une pour les actions GitHub et une par dossier npm (`web/worker`, `web/smoke`). Sans version majeure, elle est fusionnée quand la CI est verte (`dependabot-automerge.yml`), puis `dependabot-apres-fusion.yml` relance la CI et la version de test web sur `main`. Avec une majeure, ou rouge, elle attend le propriétaire.
 
 ## Confidentialité
 
