@@ -34,11 +34,11 @@ data class RoundEvaluation(
 object RoundEntryLogic {
     private const val MAX_DIGITS = 3
 
-    /** Garde le signe moins de tête et les chiffres, trois au plus. */
-    fun clean(text: String): String {
+    /** Garde le signe moins de tête et les chiffres, [maxDigits] au plus. */
+    fun clean(text: String, maxDigits: Int = MAX_DIGITS): String {
         val trimmed = text.trim()
         val sign = if (trimmed.startsWith('-') || trimmed.startsWith('−')) "-" else ""
-        return sign + trimmed.filter { it in '0'..'9' }.take(MAX_DIGITS)
+        return sign + trimmed.filter { it in '0'..'9' }.take(maxDigits)
     }
 
     /** Change le signe : le clavier numérique de certains téléphones n'a pas de touche moins. */

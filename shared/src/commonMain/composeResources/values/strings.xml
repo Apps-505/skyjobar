@@ -162,4 +162,103 @@
         <item>Jan</item><item>Feb</item><item>Mar</item><item>Apr</item><item>May</item><item>Jun</item>
         <item>Jul</item><item>Aug</item><item>Sep</item><item>Oct</item><item>Nov</item><item>Dec</item>
     </string-array>
+    <string name="nav_home">Home</string>
+    <string name="nav_history">History</string>
+    <string name="nav_players">Players</string>
+    <string name="game_player_stats">Show statistics</string>
+    <string name="history_title">History</string>
+    <string name="history_search_label">Search</string>
+    <string name="history_search">Player, date…</string>
+    <string name="history_filter_all">All</string>
+    <string name="history_filter_in_progress">In progress</string>
+    <string name="history_filter_finished">Finished</string>
+    <string name="history_empty">No game yet.</string>
+    <string name="history_no_match">No game matches.</string>
+    <string name="history_date_in_progress">%1$s · in progress</string>
+    <string name="history_resume">Resume</string>
+    <string name="history_duplicate">Duplicate</string>
+    <string name="history_more">More actions</string>
+    <string name="history_delete">Delete the game</string>
+    <string name="history_delete_text">The game, its rounds and its statistics will be deleted. Rounds copied into a duplicate stay there.</string>
+    <string name="players_title">Players</string>
+    <string name="players_empty">No player yet: they are added when creating a game.</string>
+    <string name="stats_scope_current">Current game</string>
+    <string name="stats_scope_all">All games</string>
+    <string name="stats_change_player">Change</string>
+    <string name="stats_empty">No round played yet.</string>
+    <string name="stats_wins">Wins</string>
+    <string name="stats_percent">%1$d %</string>
+    <string name="stats_average_place">average place %1$s</string>
+    <string name="stats_current_place">Current place</string>
+    <string name="stats_current_score">points</string>
+    <string name="stats_none">—</string>
+    <string name="stats_points">pts</string>
+    <string name="stats_mean">Average / round</string>
+    <string name="stats_median">Median / round</string>
+    <string name="stats_worst">Worst round</string>
+    <string name="stats_best">Best round</string>
+    <string name="stats_deviation">Standard deviation</string>
+    <string name="stats_regularity">consistency</string>
+    <string name="stats_final_score">Average final score</string>
+    <string name="stats_per_game">per finished game</string>
+    <string name="stats_recent_places_hint">From oldest to most recent</string>
+    <string name="decimal_separator">.</string>
+    <string name="edit_game">Edit the game</string>
+    <string name="edit_game_from_round">Applies from round %1$d</string>
+    <string name="edit_game_arrival">Starting score</string>
+    <string name="edit_game_arrival_label">Starting score of %1$s</string>
+    <string name="edit_game_save">Save the changes</string>
+    <string name="change_departure">%1$s leaves</string>
+    <string name="change_seating">new seating</string>
+    <string name="icons_change_of">Change the icon of %1$s</string>
+    <string name="game_departed">Left the game</string>
+    <string name="settings_no_variant">no variants</string>
+    <string name="end_resume_title">Extend the game</string>
+    <string name="end_duplicate_title">End of the copy</string>
+    <string name="end_limit_minimum">The limit is reached. At least %1$d is needed to go on.</string>
+    <string name="end_step">%1$d (+%2$d)</string>
+    <string name="end_rounds_total">Total number of rounds</string>
+    <string name="stats_closings">Successful closings</string>
+    <string name="stats_rescues">Rescues</string>
+    <string name="stats_milestones">Milestones</string>
+    <string name="stats_eliminations">Times knocked out</string>
+    <string name="stats_kits">Rescue kits received</string>
+    <string name="stats_distribution">Round scores</string>
+    <string name="edit_game_players_hint">In order around the table. A player who joins starts with the score below (proposed: the average, %1$s).</string>
+    <string name="edit_game_arrival_error">Enter a number</string>
+    <string name="edit_game_limit_min">Limit already reached: at least %1$d.</string>
+    <string name="edit_game_survival_hint">Raising the limit brings back the players who no longer exceed it; turning Survival off brings them all back.</string>
+    <string name="change_before_round">Before round %1$d: %2$s</string>
+    <string name="change_end">%1$s → %2$s</string>
+    <string name="change_arrival">%1$s joins (%2$s pts)</string>
+    <string name="change_variants">variants: %1$s</string>
+    <string name="game_departed_row">%1$s · %2$s pts when leaving</string>
+    <string name="game_undo_change_text">The change planned after it will be cancelled too.</string>
+    <plurals name="games_count">
+        <item quantity="one">%1$d game</item>
+        <item quantity="other">%1$d games</item>
+    </plurals>
+    <plurals name="wins_count">
+        <item quantity="one">%1$d win</item>
+        <item quantity="other">%1$d wins</item>
+    </plurals>
+    <plurals name="stats_recent_places">
+        <item quantity="one">Place in the last %1$d game</item>
+        <item quantity="other">Place in the last %1$d games</item>
+    </plurals>
+    <plurals name="end_rounds_played">
+        <item quantity="one">%1$d round played: all those planned.</item>
+        <item quantity="other">%1$d rounds played: all those planned.</item>
+    </plurals>
+    <plurals name="end_more_rounds">
+        <item quantity="one">%1$d more round (%2$d in all)</item>
+        <item quantity="other">%1$d more rounds (%2$d in all)</item>
+    </plurals>
+    <plurals name="edit_game_rounds_min">
+        <item quantity="one">Rounds already played: at least %1$d.</item>
+        <item quantity="other">Rounds already played: at least %1$d.</item>
+    </plurals>
+    <string-array name="weekdays_short">
+        <item>Mon</item><item>Tue</item><item>Wed</item><item>Thu</item><item>Fri</item><item>Sat</item><item>Sun</item>
+    </string-array>
 </resources>

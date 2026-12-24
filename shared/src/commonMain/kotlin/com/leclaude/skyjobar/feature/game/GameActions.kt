@@ -8,6 +8,8 @@ data class GameActions(
     val onNextRound: () -> Unit = {},
     val onCorrectLastRound: () -> Unit = {},
     val onDeleteLastRound: () -> Unit = {},
+    val onEdit: () -> Unit = {},
+    val onPlayer: (PlayerId) -> Unit = {},
     val onKitUsed: (PlayerId, Boolean) -> Unit = { _, _ -> },
     val onFinish: () -> Unit = {},
 )

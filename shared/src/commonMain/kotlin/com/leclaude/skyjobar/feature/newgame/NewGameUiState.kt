@@ -1,6 +1,7 @@
 package com.leclaude.skyjobar.feature.newgame
 
 import androidx.compose.foundation.layout.size
+import com.leclaude.skyjobar.data.repository.PlayerNameError
 import com.leclaude.skyjobar.domain.model.GameLimits
 import com.leclaude.skyjobar.domain.model.GameMode
 import com.leclaude.skyjobar.domain.model.GameSettings
@@ -11,6 +12,11 @@ sealed interface NameError {
     data object Blank : NameError
 
     data class Taken(val name: String) : NameError
+
+    companion object {
+        /** Message correspondant à l'échec d'un ajout de joueur. */
+        fun of(error: Throwable): NameError = if (error is PlayerNameError.AlreadyUsed) Taken(error.name) else Blank
+    }
 }
 
 /**

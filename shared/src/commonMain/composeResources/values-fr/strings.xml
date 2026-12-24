@@ -168,4 +168,109 @@
         <item>janv.</item><item>févr.</item><item>mars</item><item>avr.</item><item>mai</item><item>juin</item>
         <item>juil.</item><item>août</item><item>sept.</item><item>oct.</item><item>nov.</item><item>déc.</item>
     </string-array>
+    <string name="nav_home">Accueil</string>
+    <string name="nav_history">Historique</string>
+    <string name="nav_players">Joueurs</string>
+    <string name="game_player_stats">Voir les statistiques</string>
+    <string name="history_title">Historique</string>
+    <string name="history_search_label">Rechercher</string>
+    <string name="history_search">Joueur, date…</string>
+    <string name="history_filter_all">Toutes</string>
+    <string name="history_filter_in_progress">En cours</string>
+    <string name="history_filter_finished">Terminées</string>
+    <string name="history_empty">Aucune partie pour l’instant.</string>
+    <string name="history_no_match">Aucune partie ne correspond.</string>
+    <string name="history_date_in_progress">%1$s · en cours</string>
+    <string name="history_resume">Reprendre</string>
+    <string name="history_duplicate">Dupliquer</string>
+    <string name="history_more">Plus d’actions</string>
+    <string name="history_delete">Supprimer la partie</string>
+    <string name="history_delete_text">La partie, ses manches et ses statistiques seront supprimées. Les manches copiées dans une partie dupliquée y restent.</string>
+    <string name="players_title">Joueurs</string>
+    <string name="players_empty">Aucun joueur pour l’instant : on les ajoute en créant une partie.</string>
+    <string name="stats_scope_current">Partie en cours</string>
+    <string name="stats_scope_all">Toutes les parties</string>
+    <string name="stats_change_player">Changer</string>
+    <string name="stats_empty">Aucune manche jouée pour l’instant.</string>
+    <string name="stats_wins">Victoires</string>
+    <string name="stats_percent">%1$d %</string>
+    <string name="stats_average_place">place moyenne %1$s</string>
+    <string name="stats_current_place">Place actuelle</string>
+    <string name="stats_current_score">points</string>
+    <string name="stats_none">—</string>
+    <string name="stats_points">pts</string>
+    <string name="stats_mean">Moyenne / manche</string>
+    <string name="stats_median">Médiane / manche</string>
+    <string name="stats_worst">Pire manche</string>
+    <string name="stats_best">Meilleure manche</string>
+    <string name="stats_deviation">Écart type</string>
+    <string name="stats_regularity">régularité</string>
+    <string name="stats_final_score">Score final moyen</string>
+    <string name="stats_per_game">par partie terminée</string>
+    <string name="stats_recent_places_hint">De la plus ancienne à la plus récente</string>
+    <string name="decimal_separator">,</string>
+    <string name="edit_game">Modifier la partie</string>
+    <string name="edit_game_from_round">S’applique à partir de la manche %1$d</string>
+    <string name="edit_game_arrival">Score d’arrivée</string>
+    <string name="edit_game_arrival_label">Score d’arrivée de %1$s</string>
+    <string name="edit_game_save">Enregistrer les changements</string>
+    <string name="change_departure">%1$s part</string>
+    <string name="change_seating">nouvel ordre autour de la table</string>
+    <string name="icons_change_of">Changer l’icône de %1$s</string>
+    <string name="game_departed">Partis en cours de partie</string>
+    <string name="settings_no_variant">sans variante</string>
+    <string name="end_resume_title">Repousser la fin</string>
+    <string name="end_duplicate_title">Fin de la copie</string>
+    <string name="end_limit_minimum">La limite est atteinte. Il faut au moins %1$d pour continuer.</string>
+    <string name="end_step">%1$d (+%2$d)</string>
+    <string name="end_rounds_total">Nombre total de manches</string>
+    <string name="stats_closings">Fermetures réussies</string>
+    <string name="stats_rescues">Sauvetages</string>
+    <string name="stats_milestones">Paliers</string>
+    <string name="stats_eliminations">Éliminations</string>
+    <string name="stats_kits">Kits de secours reçus</string>
+    <string name="stats_distribution">Répartition des scores de manche</string>
+    <string name="edit_game_players_hint">Dans l’ordre autour de la table. Un joueur qui arrive démarre avec le score indiqué (proposé : la moyenne, %1$s).</string>
+    <string name="edit_game_arrival_error">Saisissez un nombre</string>
+    <string name="edit_game_limit_min">Limite déjà atteinte : au moins %1$d.</string>
+    <string name="edit_game_survival_hint">Relever la limite fait revenir les éliminés qui ne la dépassent plus ; désactiver Survie les fait tous revenir.</string>
+    <string name="change_before_round">Avant la manche %1$d : %2$s</string>
+    <string name="change_end">%1$s → %2$s</string>
+    <string name="change_arrival">%1$s arrive (%2$s pts)</string>
+    <string name="change_variants">variantes : %1$s</string>
+    <string name="game_departed_row">%1$s · %2$s pts au départ</string>
+    <string name="game_undo_change_text">La modification prévue ensuite sera annulée aussi.</string>
+    <plurals name="games_count">
+        <item quantity="one">%1$d partie</item>
+        <item quantity="many">%1$d parties</item>
+        <item quantity="other">%1$d parties</item>
+    </plurals>
+    <plurals name="wins_count">
+        <item quantity="one">%1$d victoire</item>
+        <item quantity="many">%1$d victoires</item>
+        <item quantity="other">%1$d victoires</item>
+    </plurals>
+    <plurals name="stats_recent_places">
+        <item quantity="one">Place aux %1$d dernières parties</item>
+        <item quantity="many">Place aux %1$d dernières parties</item>
+        <item quantity="other">Place aux %1$d dernières parties</item>
+    </plurals>
+    <plurals name="end_rounds_played">
+        <item quantity="one">%1$d manche jouée : toutes celles prévues.</item>
+        <item quantity="many">%1$d manches jouées : toutes celles prévues.</item>
+        <item quantity="other">%1$d manches jouées : toutes celles prévues.</item>
+    </plurals>
+    <plurals name="end_more_rounds">
+        <item quantity="one">%1$d manche de plus (%2$d en tout)</item>
+        <item quantity="many">%1$d manches de plus (%2$d en tout)</item>
+        <item quantity="other">%1$d manches de plus (%2$d en tout)</item>
+    </plurals>
+    <plurals name="edit_game_rounds_min">
+        <item quantity="one">Manches déjà jouées : au moins %1$d.</item>
+        <item quantity="many">Manches déjà jouées : au moins %1$d.</item>
+        <item quantity="other">Manches déjà jouées : au moins %1$d.</item>
+    </plurals>
+    <string-array name="weekdays_short">
+        <item>lun.</item><item>mar.</item><item>mer.</item><item>jeu.</item><item>ven.</item><item>sam.</item><item>dim.</item>
+    </string-array>
 </resources>

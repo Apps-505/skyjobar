@@ -28,6 +28,7 @@ La base n'enregistre que ce qui est saisi. Totaux, paliers, kits, éliminations 
 | `Ranking` | Classement, éliminés et ex æquo compris |
 | `SavedGame`, `GameLifecycle` | Partie enregistrée, partie en cours, état de fin |
 | `GameEditing` | Modification et reprise d'une partie : contrôles, changement à enregistrer |
+| `PlayerStats`, `ValueSummary`, `RoundBins` | Statistiques d'un joueur, recalculées à partir des parties |
 
 ## Données
 
@@ -41,8 +42,10 @@ La base n'enregistre que ce qui est saisi. Totaux, paliers, kits, éliminations 
 
 ## Interface
 
-- Navigation (`shared/ui/navigation`) : Accueil → Nouvelle partie → Partie → Saisie d'une manche (la même destination sert à corriger).
-- Un dossier par écran dans `shared/feature` (`home`, `newgame`, `game`, `round`, `rules`) : un ViewModel qui publie un état, un écran sans logique qui reçoit cet état et ses actions. La conversion d'une partie en état affiché est une fonction pure (`HomeUiMapper`, `GameUiMapper`), de même que la lecture d'une saisie (`RoundEntryLogic`), qui s'appuie sur `RoundScorer`.
+- Navigation (`shared/ui/navigation`) : trois onglets (Accueil, Historique, Joueurs), puis Nouvelle partie, Partie, Saisie d'une manche (la même destination sert à corriger), Modifier la partie et Statistiques d'un joueur.
+- Un dossier par écran dans `shared/feature` (`home`, `newgame`, `game`, `round`, `editgame`, `history`, `players`, `stats`, `rules`) : un ViewModel qui publie un état, un écran sans logique qui reçoit cet état et ses actions. La conversion d'une partie en état affiché est une fonction pure (`HomeUiMapper`, `GameUiMapper`), de même que la lecture d'une saisie (`RoundEntryLogic`, `EditGameLogic`), qui s'appuie sur `RoundScorer` et `GameEditing`.
+- `feature/seats` : joueurs autour de la table, commun à Nouvelle partie et à Modifier la partie.
+- `EndRequest` décide ce qu'il faut demander avant de reprendre ou de copier une partie dont la fin est atteinte.
 - Injection des ViewModels : `viewModelModule`.
 - Thème (`shared/ui/theme`) : palette propre, prune et ambre, claire ou sombre selon le choix fait dans l'appli (par défaut, celui du téléphone). Les couleurs dynamiques d'Android ne sont pas utilisées : elles remplaceraient cette palette.
 - Polices : Space Grotesk pour les titres et les scores, Inter pour le reste.
@@ -52,9 +55,8 @@ La base n'enregistre que ce qui est saisi. Totaux, paliers, kits, éliminations 
 ## Tests des écrans
 
 - Captures Roborazzi de chaque écran, et `AppFlowTest` : un parcours complet dans la vraie application, base comprise, sur la JVM.
-- Un champ de saisie dans une fenêtre bloque Robolectric : l'outil de test redemande sans fin une mise en page. Une telle fenêtre se teste donc sur l'émulateur (`NewPlayerDialogTest`), et la capture porte sur son contenu seul.
+- Un champ de saisie dans une fenêtre bloque Robolectric : l'outil de test redemande sans fin une mise en page. Une telle fenêtre se teste donc sur l'émulateur (`NewPlayerDialogTest`, `EndDialogTest`), et la capture porte sur son contenu seul.
 
 ## Ajouté plus tard
 
-- Étape 3 (suite) : historique, statistiques, modification en cours de partie.
 - Étape 4 : module `web`, sauvegarde, mise en ligne.

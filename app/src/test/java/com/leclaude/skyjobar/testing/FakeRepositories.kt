@@ -1,6 +1,5 @@
 package com.leclaude.skyjobar.testing
 
-import androidx.compose.foundation.layout.size
 import com.leclaude.skyjobar.data.repository.GameRepository
 import com.leclaude.skyjobar.data.repository.LastSetup
 import com.leclaude.skyjobar.data.repository.PlayerNameError
@@ -13,6 +12,7 @@ import com.leclaude.skyjobar.domain.model.PlayerId
 import com.leclaude.skyjobar.domain.model.RoundInput
 import com.leclaude.skyjobar.domain.rules.FinishState
 import com.leclaude.skyjobar.domain.rules.GameEdit
+import com.leclaude.skyjobar.domain.rules.GameEditing
 import com.leclaude.skyjobar.domain.rules.GameSetup
 import com.leclaude.skyjobar.domain.rules.RoundRecord
 import com.leclaude.skyjobar.domain.rules.SavedGame
@@ -53,6 +53,9 @@ class FakeGameRepository(
 ) : GameRepository {
     val games = MutableStateFlow(initialGames)
 
+    /** Parties rouvertes depuis l'historique, dans l'ordre. */
+    val touched = mutableListOf<Long>()
+
     override fun observeGames(): Flow<List<SavedGame>> = games
 
     override fun observeGame(gameId: Long): Flow<SavedGame?> =
@@ -81,19 +84,33 @@ class FakeGameRepository(
     override suspend fun finishGame(gameId: Long) =
         update(gameId) { it.copy(finish = FinishState(at = 1, manual = true)) }
 
-    override suspend fun editGame(gameId: Long, edit: GameEdit) = unsupported()
+    override suspend fun editGame(gameId: Long, edit: GameEdit) = update(gameId) { edited(it, edit) }
 
-    override suspend fun resumeGame(gameId: Long, newEnd: GameEnd?) = unsupported()
+    override suspend fun resumeGame(gameId: Long, newEnd: GameEnd?) = update(gameId) { reopened(it, newEnd) }
 
-    override suspend fun touchGame(gameId: Long) = unsupported()
+    override suspend fun touchGame(gameId: Long) {
+        touched += gameId
+    }
 
-    override suspend fun duplicateGame(gameId: Long, newEnd: GameEnd?): Long = unsupported()
+    override suspend fun duplicateGame(gameId: Long, newEnd: GameEnd?): Long {
+        val copy = games.value.first { it.id == gameId }.copy(id = games.value.maxOf { it.id } + 1)
+        games.value += reopened(copy, newEnd)
+        return copy.id
+    }
 
-    override suspend fun deleteGame(gameId: Long) = unsupported()
+    override suspend fun deleteGame(gameId: Long) {
+        games.value = games.value.filter { it.id != gameId }
+    }
+
+    private fun reopened(game: SavedGame, newEnd: GameEnd?): SavedGame {
+        val open = game.copy(finish = null)
+        return newEnd?.let { edited(open, GameEditing.withEnd(open, it)) } ?: open
+    }
+
+    private fun edited(game: SavedGame, edit: GameEdit): SavedGame =
+        game.copy(changes = GameEditing.base(game).changes + listOfNotNull(GameEditing.change(edit, game)))
 
     private fun update(gameId: Long, change: (SavedGame) -> SavedGame) {
         games.value = games.value.map { if (it.id == gameId) change(it) else it }
     }
-
-    private fun unsupported(): Nothing = throw UnsupportedOperationException("Non utilisé dans ces tests")
 }

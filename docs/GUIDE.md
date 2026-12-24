@@ -9,6 +9,8 @@ Skyjobar compte les points : un seul téléphone suffit pour la table, et les ca
 - **Dernières parties** : touchez-en une pour la revoir.
 - Menu **⋮** : thème clair, sombre ou celui du téléphone.
 
+En bas de l'écran : **Accueil**, **Historique** et **Joueurs**.
+
 ## Commencer une partie
 
 1. **Joueurs** (2 à 8) : touchez un nom pour le placer, ou **Nouveau joueur** pour en créer un, avec son icône. Glissez la poignée pour changer l'ordre.
@@ -28,7 +30,7 @@ Les derniers joueurs et réglages sont proposés de nouveau à la partie suivant
 
 ## Pendant la partie
 
-- **Classement** : total, score de la dernière manche et points avant la limite.
+- **Classement** : total, score de la dernière manche et points avant la limite. Touchez un joueur pour ses statistiques.
 - **Kit de secours** : cochez **Utilisé** quand le joueur s'en est servi.
 - **Progression** : touchez une courbe ou un nom pour le détail.
 - **Manches** : la légende explique les signes affichés.
@@ -37,10 +39,32 @@ Les derniers joueurs et réglages sont proposés de nouveau à la partie suivant
 ## Corriger
 
 - Touchez la **dernière manche** du tableau pour la corriger.
-- La flèche en haut l'annule.
+- Menu **⋮**, **Annuler la dernière manche** : la supprime.
 - Les manches plus anciennes ne se modifient pas.
 - Corriger ou annuler une manche remet les kits à « non utilisé ».
+
+## Modifier une partie en cours
+
+Menu **⋮**, **Modifier la partie** : joueurs, ordre, fin de partie et variantes. Les changements valent à partir de la prochaine manche.
+
+- Un joueur qui arrive démarre avec un score proposé (la moyenne), que vous pouvez changer.
+- Un joueur qui part sort du classement ; ses manches restent dans le tableau.
+- Avec Survie, relever la limite fait revenir les éliminés qui ne la dépassent plus.
+- Le tableau des manches garde la trace de chaque modification.
 
 ## Terminer
 
 La partie s'arrête seule quand la fin choisie est atteinte. **Terminer la partie maintenant** l'arrête plus tôt : le plus petit total gagne.
+
+## Historique
+
+- Cherchez une partie par joueur ou par date, ou filtrez : en cours, terminées.
+- **Reprendre** continue une partie, même terminée. Si sa fin est atteinte, l'appli demande une nouvelle limite ou des manches en plus.
+- **Dupliquer** continue sur une copie ; l'originale ne change pas.
+- Menu **⋮** d'une partie : la supprimer.
+
+## Joueurs et statistiques
+
+- Touchez un joueur pour ses statistiques : partie en cours ou toutes les parties.
+- Touchez son icône pour la changer.
+- Le détail des calculs est dans [REGLES.md](REGLES.md), § 9.

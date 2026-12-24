@@ -2,16 +2,12 @@ package com.leclaude.skyjobar.feature.newgame
 
 import com.leclaude.skyjobar.domain.model.GameSettings
 import com.leclaude.skyjobar.domain.model.PlayerId
+import com.leclaude.skyjobar.feature.seats.SeatActions
 
 /** Actions de l'écran « Nouvelle partie ». */
 data class NewGameActions(
     val onBack: () -> Unit = {},
-    val onSeat: (PlayerId) -> Unit = {},
-    val onUnseat: (PlayerId) -> Unit = {},
-    val onMoveSeat: (PlayerId, PlayerId) -> Unit = { _, _ -> },
-    val onShiftSeat: (PlayerId, Int) -> Unit = { _, _ -> },
-    val onShowNewPlayerDialog: (Boolean) -> Unit = {},
-    val onAddNewPlayer: (name: String, icon: String) -> Unit = { _, _ -> },
+    val seats: SeatActions = SeatActions(),
     val onSettings: (GameSettings) -> Unit = {},
     val onStart: () -> Unit = {},
 )
