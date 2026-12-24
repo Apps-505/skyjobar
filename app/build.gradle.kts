@@ -130,6 +130,9 @@ dependencies {
     testImplementation(libs.androidx.test.ext.junit)
     testImplementation(libs.kotlinx.coroutines.test)
     testImplementation(libs.koin.test)
+    // ViewModels et SavedStateHandle des écrans communs, dans les tests.
+    testImplementation(libs.androidx.lifecycle.viewmodel.compose)
+    testImplementation(libs.kotlinx.datetime)
     // Lecture des ressources Compose (icônes) dans les tests.
     testImplementation(libs.compose.mp.resources)
 
@@ -138,4 +141,6 @@ dependencies {
     androidTestImplementation(libs.androidx.test.ext.junit)
     androidTestImplementation(libs.kotlin.test.junit)
     androidTestImplementation(libs.kotlinx.coroutines.test)
+    androidTestImplementation(platform(libs.androidx.compose.bom))
+    androidTestImplementation(libs.androidx.compose.ui.test.junit4)
 }

@@ -41,12 +41,20 @@ La base n'enregistre que ce qui est saisi. Totaux, paliers, kits, éliminations 
 
 ## Interface
 
-- Thème (`shared/ui/theme`) : palette propre, prune et ambre, claire ou sombre selon le téléphone. Les couleurs dynamiques d'Android ne sont pas utilisées : elles remplaceraient cette palette.
+- Navigation (`shared/ui/navigation`) : Accueil → Nouvelle partie → Partie → Saisie d'une manche (la même destination sert à corriger).
+- Un dossier par écran dans `shared/feature` (`home`, `newgame`, `game`, `round`, `rules`) : un ViewModel qui publie un état, un écran sans logique qui reçoit cet état et ses actions. La conversion d'une partie en état affiché est une fonction pure (`HomeUiMapper`, `GameUiMapper`), de même que la lecture d'une saisie (`RoundEntryLogic`), qui s'appuie sur `RoundScorer`.
+- Injection des ViewModels : `viewModelModule`.
+- Thème (`shared/ui/theme`) : palette propre, prune et ambre, claire ou sombre selon le choix fait dans l'appli (par défaut, celui du téléphone). Les couleurs dynamiques d'Android ne sont pas utilisées : elles remplaceraient cette palette.
 - Polices : Space Grotesk pour les titres et les scores, Inter pour le reste.
 - Icônes des joueurs (`shared/ui/icons`) : images et catalogue générés par `tools/player-icons`. Un identifiant d'icône est enregistré avec le joueur : ne jamais le renommer ni le retirer.
 - Textes : ressources Compose (`composeResources/values` en anglais, `values-fr` en français), contrôlées par `StringResourcesTest`.
 
+## Tests des écrans
+
+- Captures Roborazzi de chaque écran, et `AppFlowTest` : un parcours complet dans la vraie application, base comprise, sur la JVM.
+- Un champ de saisie dans une fenêtre bloque Robolectric : l'outil de test redemande sans fin une mise en page. Une telle fenêtre se teste donc sur l'émulateur (`NewPlayerDialogTest`), et la capture porte sur son contenu seul.
+
 ## Ajouté plus tard
 
-- Étape 3 (suite) : navigation, écrans, statistiques.
+- Étape 3 (suite) : historique, statistiques, modification en cours de partie.
 - Étape 4 : module `web`, sauvegarde, mise en ligne.
