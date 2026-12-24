@@ -4,6 +4,10 @@ Toutes les évolutions notables du projet. Format : [Keep a Changelog](https://k
 
 ## [Non publié]
 
+### Ajouté
+
+- Calcul des scores : fermeture, Coup double, Sauvetage, Paliers, Survie, Kit de secours, fins de partie, classement et modes prêts à jouer. Pas encore relié à l'écran.
+
 ### Projet
 
 - Spécification de la v1 (`docs/REGLES.md`).

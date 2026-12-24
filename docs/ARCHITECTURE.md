@@ -20,6 +20,14 @@ La base n'enregistrera que ce qui est saisi. Totaux, paliers, kits, élimination
 | Élément | Rôle |
 |---|---|
 | `GameLimits` | Nombre de joueurs, limite de points valide, scores possibles d'une manche |
+| `GameSettings`, `GameEnd`, `Variants` | Réglages d'une partie ; refusent une valeur invalide |
+| `GameMode` | Modes prêts à jouer |
+| `RoundInput` → `RoundResult` | Saisie d'une manche, puis son résultat par joueur (score retenu, correction, élimination, kits) |
+| `RoundScorer` | Calcul d'une manche, dans l'ordre des règles |
+| `GameEngine` | Rejoue toutes les manches : totaux, éliminations, fin de partie |
+| `Ranking` | Classement, ex æquo, gagnants |
+
+Une correction peut rendre une manche suivante incalculable : joueur de nouveau en jeu sans score saisi, ou partie finie plus tôt. `GameEngine` s'arrête alors à cette manche et la signale (`GameState.invalidRound`), sans rien deviner.
 
 ## Interface
 
