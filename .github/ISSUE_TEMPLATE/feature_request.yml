@@ -1,0 +1,25 @@
+name: Proposer une évolution
+description: Une nouvelle fonctionnalité ou une amélioration
+labels: [enhancement]
+body:
+  - type: textarea
+    id: need
+    attributes:
+      label: Besoin
+      description: Ce qui manque ou ce qui gêne aujourd'hui.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposition
+      description: Comment l'application devrait se comporter.
+  - type: textarea
+    id: rules
+    attributes:
+      label: Règles et cas limites
+      description: Règles concernées, cas particuliers, exemples chiffrés.
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Autres pistes envisagées

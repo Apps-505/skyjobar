@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Sauvegarde cloud et transfert d'appareil (Android 12+) : toutes les données de l'application,
+     pour retrouver joueurs et historique après une réinstallation. -->
+<data-extraction-rules>
+    <cloud-backup />
+    <device-transfer />
+</data-extraction-rules>

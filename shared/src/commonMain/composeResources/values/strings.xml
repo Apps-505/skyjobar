@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Skyjobar</string>
+    <string name="home_tagline">Score keeping, with house rules</string>
+    <string name="home_coming_soon">Games are coming in the next version.</string>
+</resources>

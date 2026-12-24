@@ -1,0 +1,9 @@
+# Décisions d'architecture (ADR)
+
+Chaque décision structurante est notée dans un fichier numéroté : contexte, décision, conséquences. Une décision remplacée n'est pas effacée : on ajoute un nouvel ADR qui la remplace.
+
+| N° | Décision | Statut |
+|---|---|---|
+| [0001](0001-reprise-de-papayo-reloaded.md) | Reprise de l'architecture de papayo-reloaded | Acceptée |
+
+Modèle d'une nouvelle fiche : [template.md](template.md).

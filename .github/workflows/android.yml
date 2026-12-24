@@ -1,0 +1,102 @@
+name: Android CI
+
+# Compile aussi le code commun pour le web (WebAssembly) ; la mise en ligne arrivera avec la version web.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # Sur une PR, évite le travail inutile selon les fichiers modifiés ; sur main, tout est vérifié.
+  portee:
+    name: Portée Android
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      code: ${{ steps.portee.outputs.code }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 2 # commit de fusion de la PR et son premier parent, main
+
+      # Chemins propres à l'appli et exemples : .github/portee-ci.txt.
+      - uses: Apps-505/standards/.github/actions/portee-ci@main
+        id: portee
+
+  build:
+    needs: portee
+    # Sauté, un job exigé compte comme réussi : on ne saute que sur un « false » explicite, jamais si « portee » échoue.
+    if: ${{ !cancelled() && needs.portee.outputs.code != 'false' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # tout l'historique : versionCode = nombre de commits
+
+      # Étapes communes aux applis : repo Apps-505/standards, dossier .github/actions.
+      - uses: Apps-505/standards/.github/actions/preparer-gradle@main
+
+      # versionCode = nombre de commits : toujours croissant, puisque main n'est jamais réécrite.
+      - uses: Apps-505/standards/.github/actions/version-android@main
+
+      # Hook, procédures, modèles, .editorconfig et detekt.yml identiques aux références du repo standards.
+      - uses: Apps-505/standards/.github/actions/verifier-copies@main
+
+      - name: Style (ktlint) et analyse statique (detekt)
+        run: ./gradlew ktlintCheck detekt
+
+      - uses: Apps-505/standards/.github/actions/cle-signature-test@main
+        with:
+          keystore-base64: ${{ secrets.DEBUG_KEYSTORE_BASE64 }}
+          mot-de-passe: ${{ secrets.DEBUG_KEYSTORE_PASSWORD }}
+
+      - name: Build debug
+        run: ./gradlew assembleDebug -Pskyjobar.versionCode="$VERSION_CODE"
+
+      # APK de debug téléchargeable depuis la page du workflow (onglet Actions).
+      - name: Upload debug APK
+        uses: actions/upload-artifact@v7
+        with:
+          name: skyjobar-debug-apk
+          path: app/build/outputs/apk/debug/*.apk
+
+      # Tests unitaires ; les tests d'écran comparent chaque capture à sa référence (app/src/test/snapshots).
+      - name: Unit and screenshot tests
+        run: ./gradlew :domain:allTests :app:verifyRoborazziDebug
+
+      - name: Code commun pour le web (WebAssembly)
+        run: ./gradlew :shared:compileKotlinWasmJs
+
+      - name: Couverture (Kover, module domain)
+        run: ./gradlew :domain:koverHtmlReport :domain:koverXmlReport :domain:koverVerify
+
+      - name: Lint Android
+        run: ./gradlew lintDebug
+
+      # En cas d'échec, toutes les erreurs de lint dans le journal (Gradle n'affiche que la première).
+      - name: Détail du lint
+        if: failure()
+        run: cat app/build/reports/lint-results-debug.txt || true
+
+      # Vérifie que la version release (R8, réduction des ressources) compile.
+      - name: Build release
+        run: ./gradlew assembleRelease -Pskyjobar.versionCode="$VERSION_CODE"
+
+      - name: Upload reports
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: reports
+          path: |
+            app/build/reports/
+            domain/build/reports/
+            build/reports/
+            app/build/outputs/roborazzi/

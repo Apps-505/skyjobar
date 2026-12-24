@@ -1,0 +1,42 @@
+name: Signaler un bug
+description: Un comportement inattendu de l'application
+labels: [bug]
+# Cinq premières questions communes aux applis d'Apps-505 ; les suivantes sont propres à celle-ci.
+body:
+  - type: textarea
+    id: actual
+    attributes:
+      label: Que se passe-t-il ?
+      placeholder: Décrivez le problème.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Étapes pour reproduire
+      placeholder: |
+        1. Créer une partie à 5 joueurs
+        2. …
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Comportement attendu
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version de l'application
+      placeholder: ex. 0.1.0
+  - type: input
+    id: device
+    attributes:
+      label: Appareil
+      placeholder: ex. Pixel 8, Android 15 (ou iPhone, Safari pour la version web)
+  - type: textarea
+    id: variants
+    attributes:
+      label: Variantes actives
+      description: Coup double, Sauvetage, Paliers, Survie, Kit de secours…
