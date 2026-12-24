@@ -7,7 +7,7 @@ Skyjobar compte les points : un seul téléphone suffit pour la table, et les ca
 - **Partie en cours** : classement et bouton **Reprendre**.
 - **Nouvelle partie**.
 - **Dernières parties** : touchez-en une pour la revoir.
-- Menu **⋮** : thème clair, sombre ou celui du téléphone.
+- Menu **⋮** : thème clair, sombre ou celui du téléphone, et sauvegarde.
 
 En bas de l'écran : **Accueil**, **Historique** et **Joueurs**.
 
@@ -68,3 +68,12 @@ La partie s'arrête seule quand la fin choisie est atteinte. **Terminer la parti
 - Touchez un joueur pour ses statistiques : partie en cours ou toutes les parties.
 - Touchez son icône pour la changer.
 - Le détail des calculs est dans [REGLES.md](REGLES.md), § 9.
+
+## Sauvegarder
+
+Vos parties ne sont que sur votre appareil : gardez-en une copie.
+
+- **Automatique** : à la première fin de partie, choisissez un fichier. Il est réécrit à chaque fin de partie. Pour en changer : menu **⋮** de l'accueil, **Fichier de sauvegarde automatique**.
+- **À la main** : menu **⋮**, **Exporter dans un dossier** ou **Partager une sauvegarde**.
+- **Récupérer** : menu **⋮**, **Importer une sauvegarde**. **Fusionner** ajoute ce qui manque ; **Remplacer** efface d'abord vos joueurs et vos parties.
+- Sur un nouvel appareil, l'accueil propose de **Restaurer** une sauvegarde.

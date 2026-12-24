@@ -261,4 +261,57 @@
     <string-array name="weekdays_short">
         <item>Mon</item><item>Tue</item><item>Wed</item><item>Thu</item><item>Fri</item><item>Sat</item><item>Sun</item>
     </string-array>
+    <string name="backup_export_folder">Export to a folder…</string>
+    <string name="backup_share">Share a backup</string>
+    <string name="backup_import">Import a backup…</string>
+    <string name="backup_export">Export</string>
+    <string name="backup_later">Later</string>
+    <string name="backup_reminder_never">Your games have never been backed up</string>
+    <string name="backup_reminder_text">Export your games to a file to keep them if you change or lose your phone.</string>
+    <string name="backup_import_choice">Merge adds the games you don’t have yet and keeps yours. Replace deletes your current players and games, then imports this file.</string>
+    <string name="backup_merge">Merge</string>
+    <string name="backup_replace">Replace</string>
+    <string name="backup_exported">Backup saved</string>
+    <string name="backup_export_failed">The backup could not be written</string>
+    <string name="backup_import_unreadable">The file could not be read</string>
+    <string name="backup_import_not_backup">This file is not a Skyjobar backup</string>
+    <string name="backup_import_newer">This backup comes from a newer version of the app: update it first</string>
+    <string name="backup_import_invalid">This backup is damaged: nothing was imported</string>
+    <plurals name="backup_reminder_days">
+        <item quantity="one">Last backup %1$d day ago</item>
+        <item quantity="other">Last backup %1$d days ago</item>
+    </plurals>
+    <plurals name="backup_import_title">
+        <item quantity="one">Import %1$d game</item>
+        <item quantity="other">Import %1$d games</item>
+    </plurals>
+    <plurals name="backup_imported">
+        <item quantity="one">%1$d game imported</item>
+        <item quantity="other">%1$d games imported</item>
+    </plurals>
+    <plurals name="backup_skipped">
+        <item quantity="one">%1$d already there</item>
+        <item quantity="other">%1$d already there</item>
+    </plurals>
+    <string name="backup_auto_file">Automatic backup file…</string>
+    <string name="backup_propose_enable">Offer a backup at the end of games</string>
+    <string name="restore_title">Restore a backup?</string>
+    <string name="restore_text">There is no data on this device yet. If you have a backup file, you can import it now.</string>
+    <string name="restore_action">Restore</string>
+    <string name="restore_skip">Start without</string>
+    <string name="storage_warning_title">Remember to back up regularly</string>
+    <string name="storage_warning_text">Your browser does not guarantee it will keep this site’s data.</string>
+    <string name="end_choose_title">Automatic backup</string>
+    <string name="end_choose_text">At the end of each game, all your games will be saved in a file. Choose this file: it will be rewritten each time.</string>
+    <string name="end_choose_action">Choose the file</string>
+    <string name="end_permission_title">Allow the backup</string>
+    <string name="end_permission_text">Your browser is asking again for permission to write to the backup file.</string>
+    <string name="end_permission_action">Allow</string>
+    <string name="end_failed_title">Backup failed</string>
+    <string name="end_failed_text">The backup file could not be written. Choose another file.</string>
+    <string name="end_failed_action">Choose another file</string>
+    <string name="end_propose_title">Save a backup?</string>
+    <string name="end_propose_text">A backup file with all your games will be downloaded.</string>
+    <string name="end_propose_save">Save</string>
+    <string name="end_propose_never">Don’t offer again</string>
 </resources>

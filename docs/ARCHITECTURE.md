@@ -32,18 +32,21 @@ La base n'enregistre que ce qui est saisi. Totaux, paliers, kits, éliminations 
 
 ## Données
 
-- Base **Room 3** dans `shared/data/db`, commune à Android et au web ([ADR 0002](adr/0002-room-3-et-koin.md)). Schéma version 1, exporté dans `shared/schemas/` et enregistré dans le dépôt : la CI échoue s'il n'est pas à jour.
+- Base **Room 3** dans `shared/data/db`, commune à Android et au web ([ADR 0002](adr/0002-room-3-et-koin.md)). Schéma version 2, exporté dans `shared/schemas/` et enregistré dans le dépôt : la CI échoue s'il n'est pas à jour.
 - Les dépôts (`shared/data/repository`) sont la seule entrée des écrans. Chaque écriture se fait dans une transaction, après contrôle par `domain` ; une opération refusée lève une `IllegalArgumentException` et ne laisse rien.
 - Une modification en cours de partie est une ligne de `setup_changes`, valable à partir d'une manche. Les réglages de départ et les manches jouées ne sont jamais réécrits.
 - Kits utilisés (`used_kits`) : seulement ceux de la manche en cours, effacés quand elle est validée.
 - Derniers réglages et derniers joueurs : `last_settings` et `last_players`.
-- Injection par Koin : `repositoryModule` (commun) et `dataModule` (base Android) ; `KoinModulesTest` vérifie le câblage.
+- Sauvegarde (`shared/data/backup`, [ADR 0003](adr/0003-sauvegarde-json.md)) : `BackupMapper` lit et vérifie un fichier, `BackupWriter` le construit, `BackupRepository` exporte et importe en une transaction. `GameRepository.finishedGames` signale chaque fin de partie enregistrée.
+- Ce qui dépend de la plateforme : `BackupFileStore` (lecture et écriture), `rememberBackupLaunchers` (choix d'un fichier, partage) et `PlatformFeatures` (type de sauvegarde possible).
+- Injection par Koin : `repositoryModule` (commun) et `dataModule` (base, fichiers et particularités d'Android) ; `KoinModulesTest` vérifie le câblage.
 - Tests : conversions sur la JVM (`app/src/test`), base réelle sur émulateur (`app/src/androidTest`, job `instrumented` de la CI).
 
 ## Interface
 
 - Navigation (`shared/ui/navigation`) : trois onglets (Accueil, Historique, Joueurs), puis Nouvelle partie, Partie, Saisie d'une manche (la même destination sert à corriger), Modifier la partie et Statistiques d'un joueur.
 - Un dossier par écran dans `shared/feature` (`home`, `newgame`, `game`, `round`, `editgame`, `history`, `players`, `stats`, `rules`) : un ViewModel qui publie un état, un écran sans logique qui reçoit cet état et ses actions. La conversion d'une partie en état affiché est une fonction pure (`HomeUiMapper`, `GameUiMapper`), de même que la lecture d'une saisie (`RoundEntryLogic`, `EditGameLogic`), qui s'appuie sur `RoundScorer` et `GameEditing`.
+- `feature/backup` : sauvegarde de fin de partie, affichée par `App()` par-dessus tous les écrans. Le menu, le rappel et l'import sont dans `feature/home`.
 - `feature/seats` : joueurs autour de la table, commun à Nouvelle partie et à Modifier la partie.
 - `EndRequest` décide ce qu'il faut demander avant de reprendre ou de copier une partie dont la fin est atteinte.
 - Injection des ViewModels : `viewModelModule`.
@@ -59,4 +62,4 @@ La base n'enregistre que ce qui est saisi. Totaux, paliers, kits, éliminations 
 
 ## Ajouté plus tard
 
-- Étape 4 : module `web`, sauvegarde, mise en ligne.
+- Étape 4 : module `web`, mise en ligne.

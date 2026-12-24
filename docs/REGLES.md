@@ -151,7 +151,34 @@ Par joueur, avec deux portées :
 
 Pour un joueur arrivé ou parti en cours de partie, seules les manches qu'il a jouées comptent.
 
-## 10. Exemples de référence (limite 100)
+## 10. Sauvegarde
+
+- Menu ⋮ de l'accueil : **Exporter dans un dossier** ou **Partager une sauvegarde** (mail, messagerie, Drive…). Le fichier JSON contient tous les joueurs et toutes les parties.
+- **Importer une sauvegarde** : le fichier est entièrement vérifié avant tout changement. Un fichier abîmé, d'une autre appli (papayo-reloaded compris, même pour les seuls joueurs) ou d'une version plus récente est refusé, et rien n'est importé.
+  - Une sauvegarde faite par une version précédente reste toujours importable.
+  - Application vide : import direct.
+  - Données déjà présentes, au choix :
+    - **Fusionner** : les joueurs sont rapprochés par leur nom, sans tenir compte des majuscules, et les autres sont créés. Une partie déjà présente (même date de création, mêmes joueurs aux mêmes places) est ignorée, même si le fichier en contient une version plus avancée ;
+    - **Remplacer** : les joueurs et les parties actuels sont effacés, puis le fichier est importé. Les réglages (thème, dernières variantes) sont gardés.
+- **Rappel** sur l'accueil : 30 jours après la dernière sauvegarde, ou après la première partie s'il n'y en a jamais eu, et seulement s'il y a du nouveau. « Plus tard » le reporte de 7 jours. Partager compte comme une sauvegarde. Pas de rappel quand la sauvegarde automatique est active.
+
+### En fin de partie
+
+- Une sauvegarde complète est faite ou proposée à chaque fin de partie (fin atteinte ou arrêt manuel).
+- **Appli Android, Chrome et Edge** : sauvegarde **automatique**, qui réécrit toujours le même fichier.
+  - Le fichier est choisi à la première fin de partie, puis modifiable dans le menu ⋮ ; le choisir là écrit une sauvegarde tout de suite.
+  - « Plus tard » : la question revient à la fin de partie suivante.
+  - Sur le web, après chaque rechargement de la page, le navigateur redemande une fois l'autorisation d'écrire.
+  - Si l'écriture échoue : « Sauvegarde impossible », avec un bouton pour choisir un autre fichier.
+- **Safari et Firefox** : fenêtre « Enregistrer une sauvegarde ? ». Chaque enregistrement télécharge un nouveau fichier. La case « Ne plus proposer » s'annule dans le menu ⋮.
+- Message bref après chaque sauvegarde : « Sauvegarde enregistrée ».
+
+### Au démarrage
+
+- Si l'application ne contient ni joueur ni partie, elle propose de restaurer une sauvegarde ou de commencer sans.
+- « Commencer sans » : la proposition ne revient plus ; l'import reste dans le menu ⋮.
+
+## 11. Exemples de référence (limite 100)
 
 | Total avant | Situation | Score retenu | Total après |
 |---|---|---|---|
@@ -162,6 +189,6 @@ Pour un joueur arrivé ou parti en cours de partie, seules les manches qu'il a j
 | 63 | Ne ferme pas, fait 12 | 12 | 75 → **65** |
 | 90 | Ne ferme pas, fait 11 | 11 | **101**, éliminé en Survie |
 
-## 11. Prévu pour la v2
+## 12. Prévu pour la v2
 
 Contrat et objectifs secrets.

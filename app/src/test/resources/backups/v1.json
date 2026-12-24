@@ -1,0 +1,175 @@
+{
+    "format": "skyjobar",
+    "version": 1,
+    "exportedAt": 1798106400000,
+    "players": [
+        {
+            "id": 1,
+            "name": "Camille",
+            "icon": "fox"
+        },
+        {
+            "id": 2,
+            "name": "Paul",
+            "icon": "octopus"
+        },
+        {
+            "id": 3,
+            "name": "Léa",
+            "icon": null
+        }
+    ],
+    "games": [
+        {
+            "id": 1,
+            "createdAt": 1798000000000,
+            "lastActivityAt": 1798003600000,
+            "finishedAt": 1798003600000,
+            "finishedManually": true,
+            "sourceGameId": null,
+            "seats": [
+                1,
+                2,
+                3
+            ],
+            "settings": {
+                "pointLimit": 100,
+                "maxRounds": 15,
+                "closingBonus": true,
+                "rescue": true,
+                "milestoneBonus": -10,
+                "survival": true,
+                "rescueKit": true,
+                "identicalRow": true,
+                "straight": true,
+                "gambler": true,
+                "gamblerOnLastTurn": false,
+                "doubleDiscard": false
+            },
+            "rounds": [
+                {
+                    "closer": 1,
+                    "inherited": false,
+                    "scores": [
+                        {
+                            "player": 1,
+                            "cards": 12
+                        },
+                        {
+                            "player": 2,
+                            "cards": 120
+                        },
+                        {
+                            "player": 3,
+                            "cards": 30
+                        }
+                    ]
+                },
+                {
+                    "closer": 3,
+                    "inherited": false,
+                    "scores": [
+                        {
+                            "player": 1,
+                            "cards": 14
+                        },
+                        {
+                            "player": 3,
+                            "cards": 8
+                        }
+                    ]
+                }
+            ],
+            "usedKits": [],
+            "changes": []
+        },
+        {
+            "id": 2,
+            "createdAt": 1798010000000,
+            "lastActivityAt": 1798013600000,
+            "finishedAt": null,
+            "finishedManually": false,
+            "sourceGameId": 1,
+            "seats": [
+                1,
+                2
+            ],
+            "settings": {
+                "pointLimit": 100,
+                "maxRounds": null,
+                "closingBonus": true,
+                "rescue": true,
+                "milestoneBonus": -10,
+                "survival": false,
+                "rescueKit": true,
+                "identicalRow": true,
+                "straight": true,
+                "gambler": true,
+                "gamblerOnLastTurn": false,
+                "doubleDiscard": false
+            },
+            "rounds": [
+                {
+                    "closer": 1,
+                    "inherited": true,
+                    "scores": [
+                        {
+                            "player": 1,
+                            "cards": 10
+                        },
+                        {
+                            "player": 2,
+                            "cards": 18
+                        }
+                    ]
+                },
+                {
+                    "closer": 3,
+                    "inherited": false,
+                    "scores": [
+                        {
+                            "player": 1,
+                            "cards": 20
+                        },
+                        {
+                            "player": 3,
+                            "cards": 17
+                        }
+                    ]
+                }
+            ],
+            "usedKits": [
+                1
+            ],
+            "changes": [
+                {
+                    "beforeRound": 2,
+                    "seats": [
+                        3,
+                        1
+                    ],
+                    "settings": {
+                        "pointLimit": null,
+                        "maxRounds": 6,
+                        "closingBonus": true,
+                        "rescue": true,
+                        "milestoneBonus": null,
+                        "survival": false,
+                        "rescueKit": true,
+                        "identicalRow": true,
+                        "straight": true,
+                        "gambler": true,
+                        "gamblerOnLastTurn": true,
+                        "doubleDiscard": true
+                    },
+                    "arrivals": [
+                        {
+                            "player": 3,
+                            "score": 20
+                        }
+                    ]
+                }
+            ]
+        }
+    ]
+}

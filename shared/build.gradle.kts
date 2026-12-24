@@ -38,6 +38,11 @@ kotlin {
     }
 
     sourceSets {
+        androidMain.dependencies {
+            // Sélecteurs de documents et feuille de partage (sauvegarde).
+            implementation(libs.androidx.activity.compose)
+            implementation(libs.androidx.core.ktx)
+        }
         commonMain.dependencies {
             api(project(":domain"))
             api(libs.androidx.room3.runtime)
