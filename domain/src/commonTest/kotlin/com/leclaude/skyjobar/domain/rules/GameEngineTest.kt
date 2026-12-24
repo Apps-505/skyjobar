@@ -3,6 +3,7 @@ package com.leclaude.skyjobar.domain.rules
 import com.leclaude.skyjobar.domain.model.GameEnd
 import com.leclaude.skyjobar.domain.model.GameMode
 import com.leclaude.skyjobar.domain.model.GameSettings
+import com.leclaude.skyjobar.domain.model.PlayerId
 import com.leclaude.skyjobar.domain.model.RoundInput
 import com.leclaude.skyjobar.domain.model.Variants
 import kotlin.test.Test
@@ -12,125 +13,138 @@ import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
+internal val A = PlayerId(1)
+internal val B = PlayerId(2)
+internal val C = PlayerId(3)
+internal val D = PlayerId(4)
+
+/** Manche fermée par le premier joueur cité. */
+internal fun round(vararg scores: Pair<PlayerId, Int>) = RoundRecord(RoundInput(mapOf(*scores), scores.first().first))
+
+internal val CLASSIC = GameMode.CLASSIC.settings
+internal val SURVIVAL_ONLY = GameSettings(variants = Variants(survival = true, rescueKit = true))
+
 class GameEngineTest {
 
-    private val players = listOf(1L, 2L, 3L)
-    private val classic = GameMode.CLASSIC.settings
-    private val survivalOnly = GameSettings(variants = Variants(survival = true, rescueKit = true))
+    private fun play(settings: GameSettings, vararg rounds: RoundRecord) =
+        GameEngine.progress(GameSetup(listOf(A, B, C), settings), rounds.toList())
 
-    /** Manche fermée par le premier joueur cité. */
-    private fun round(vararg scores: Pair<Long, Int>) = RoundInput(mapOf(*scores), scores.first().first)
-
-    private fun play(settings: GameSettings, vararg rounds: RoundInput) =
-        GameEngine(settings).play(players, rounds.toList())
-
-    private fun ranks(state: GameState) = Ranking.of(state).map { it.player to it.rank }
+    private fun places(progress: GameProgress) = progress.ranking.map { it.player to it.place }
 
     @Test
-    fun newGameHasNoWinner() {
-        val state = play(classic)
-        assertEquals(mapOf(1L to 0, 2L to 0, 3L to 0), state.totals)
-        assertFalse(state.finished)
-        assertEquals(emptyList(), Ranking.winners(state))
-        assertEquals(emptySet(), state.kitHolders)
+    fun newGameStartsAtZero() {
+        val game = play(CLASSIC)
+        assertEquals(mapOf(A to 0, B to 0, C to 0), game.totals)
+        assertFalse(game.isOver)
+        assertEquals(emptySet(), game.kitHolders)
+        assertEquals(1, game.nextRound.number)
     }
 
     @Test
     fun classicGameEndsWhenTheLimitIsReached() {
-        val first = round(1L to 1, 2L to 60, 3L to 10)
-        assertFalse(play(classic, first).finished)
-        val state = play(classic, first, round(1L to 1, 2L to 40, 3L to 10))
-        assertTrue(state.finished)
-        assertEquals(100, state.totals[2L])
-        assertEquals(listOf(1L), Ranking.winners(state))
+        val first = round(A to 1, B to 60, C to 10)
+        assertFalse(play(CLASSIC, first).isOver)
+        val game = play(CLASSIC, first, round(A to 1, B to 40, C to 10))
+        assertTrue(game.isOver)
+        assertEquals(100, game.totals[B])
+        assertEquals(setOf(A), game.winners)
     }
 
     @Test
     fun rescuedPlayerDoesNotEndTheGame() {
-        val settings = GameSettings(variants = Variants(rescue = true))
-        val state = play(settings, round(1L to 1, 2L to 100, 3L to 10))
-        assertFalse(state.finished)
-        assertEquals(50, state.totals[2L])
+        val game = play(GameSettings(variants = Variants(rescue = true)), round(A to 1, B to 100, C to 10))
+        assertFalse(game.isOver)
+        assertEquals(50, game.totals[B])
     }
 
     @Test
     fun maxRoundsEndTheGame() {
-        val rounds = arrayOf(round(1L to 1, 2L to 2, 3L to 3), round(1L to 1, 2L to 2, 3L to 3))
-        assertTrue(play(GameSettings(GameEnd.RoundCount(2)), *rounds).finished)
-        assertTrue(play(GameSettings(GameEnd.PointLimit(maxRounds = 2)), *rounds).finished)
-        assertFalse(play(GameSettings(GameEnd.RoundCount(3)), *rounds).finished)
+        val rounds = arrayOf(round(A to 1, B to 2, C to 3), round(A to 1, B to 2, C to 3))
+        assertTrue(play(GameSettings(GameEnd.RoundCount(2)), *rounds).isOver)
+        assertTrue(play(GameSettings(GameEnd.PointLimit(maxRounds = 2)), *rounds).isOver)
+        assertFalse(play(GameSettings(GameEnd.RoundCount(3)), *rounds).isOver)
     }
 
     @Test
     fun roundCountHasNoPointLimit() {
-        assertFalse(play(GameSettings(GameEnd.RoundCount(3)), round(1L to 1, 2L to 130, 3L to 3)).finished)
+        assertFalse(play(GameSettings(GameEnd.RoundCount(3)), round(A to 1, B to 130, C to 3)).isOver)
     }
 
     @Test
     fun survivalGoesOnUntilOnePlayerRemains() {
-        val first = round(1L to 1, 2L to 101, 3L to 90)
-        val state = play(survivalOnly, first)
-        assertFalse(state.finished)
-        assertEquals(mapOf(2L to 1), state.eliminations)
-        assertEquals(setOf(3L), state.kitHolders)
+        val first = round(A to 1, B to 101, C to 90)
+        val game = play(SURVIVAL_ONLY, first)
+        assertFalse(game.isOver)
+        assertEquals(mapOf(B to 1), game.eliminations)
+        assertEquals(listOf(A, C), game.nextRound.players)
+        assertEquals(setOf(C), game.kitHolders)
 
-        val end = play(survivalOnly, first, round(1L to 1, 3L to 30))
-        assertTrue(end.finished)
+        val end = play(SURVIVAL_ONLY, first, round(A to 1, C to 30))
+        assertTrue(end.isOver)
         assertEquals(emptySet(), end.kitHolders)
+        assertEquals(mapOf(A to 2, B to 101, C to 120), end.rounds.last().totalsAfter)
         // Le dernier sorti est devant, même avec un total plus élevé.
-        assertEquals(120, end.totals[3L])
-        assertEquals(listOf(1L to 1, 3L to 2, 2L to 3), ranks(end))
+        assertEquals(listOf(A to 1, C to 2, B to 3), places(end))
     }
 
     @Test
     fun lastPlayersEliminatedTogetherAreRankedByTotal() {
-        val state = play(survivalOnly, round(1L to 60, 2L to 120, 3L to 110))
-        // Le joueur 1 ferme avec le plus petit score : il reste seul en jeu.
-        assertTrue(state.finished)
-
-        val all = play(survivalOnly, round(1L to 130, 2L to 120, 3L to 110))
-        assertTrue(all.finished)
-        assertEquals(listOf(3L), Ranking.winners(all))
-        assertEquals(listOf(3L to 1, 2L to 2, 1L to 3), ranks(all))
+        val game = play(SURVIVAL_ONLY, round(A to 130, B to 120, C to 110))
+        assertTrue(game.isOver)
+        assertEquals(listOf(C to 1, B to 2, A to 3), places(game))
     }
 
     @Test
-    fun tiedPlayersShareTheirRank() {
-        val state = play(GameSettings(GameEnd.RoundCount(1)), round(3L to 9, 1L to 4, 2L to 4))
-        assertEquals(listOf(1L, 2L), Ranking.winners(state))
-        assertEquals(listOf(1L to 1, 2L to 1, 3L to 3), ranks(state))
+    fun tiedPlayersShareTheirPlace() {
+        val game = play(CLASSIC, round(C to 9, A to 4, B to 4))
+        assertEquals(setOf(A, B), game.winners)
+        assertEquals(listOf(A to 1, B to 1, C to 3), places(game))
     }
 
     @Test
-    fun correctingARoundCorrectsTheRest() {
-        val settings = GameSettings(variants = Variants(milestoneBonus = -10))
-        val second = round(1L to 1, 2L to 5, 3L to 10)
-        assertEquals(35, play(settings, round(1L to 1, 2L to 30, 3L to 10), second).totals[2L])
-        assertEquals(15, play(settings, round(1L to 1, 2L to 20, 3L to 10), second).totals[2L])
+    fun invalidInputsAreDetected() {
+        val players = listOf(A, B)
+
+        fun errors(closer: PlayerId, vararg scores: Pair<PlayerId, Int>) =
+            RoundScorer.validate(RoundInput(mapOf(*scores), closer), players)
+        assertEquals(emptySet(), errors(A, A to -17, B to 142))
+        assertEquals(setOf(RoundError.MISSING_SCORE), errors(A, A to 1))
+        assertEquals(setOf(RoundError.UNEXPECTED_SCORE), errors(A, A to 1, B to 2, C to 3))
+        assertEquals(setOf(RoundError.IMPOSSIBLE_SCORE), errors(A, A to 1, B to 143))
+        assertEquals(setOf(RoundError.INVALID_CLOSER), errors(C, A to 1, B to 2))
     }
 
     @Test
-    fun invalidRoundsAreReportedAndIgnored() {
-        val valid = round(1L to 1, 2L to 101, 3L to 9)
-        val cases = mapOf(
-            round(1L to 1) to RoundProblem.MISSING_SCORE,
-            round(1L to 1, 2L to 2, 3L to 3) to RoundProblem.UNEXPECTED_SCORE,
-            RoundInput(mapOf(1L to 1, 3L to 3), closer = 2L) to RoundProblem.INVALID_CLOSER,
+    fun setupIsChecked() {
+        assertFailsWith<IllegalArgumentException> { GameSetup(listOf(A), CLASSIC) }
+        assertFailsWith<IllegalArgumentException> { GameSetup(listOf(A, A), CLASSIC) }
+        assertFailsWith<IllegalArgumentException> { GameSetup((1L..9L).map(::PlayerId), CLASSIC) }
+    }
+
+    @Test
+    fun currentGameIsTheLastUsedUnfinishedOne() {
+        fun game(id: Long, activity: Long, finish: FinishState? = null) = SavedGame(
+            id,
+            createdAt = id,
+            GameSetup(listOf(A, B), CLASSIC),
+            emptyList(),
+            finish,
+            lastActivityAt = activity,
         )
-        cases.forEach { (input, problem) ->
-            val state = play(survivalOnly, valid, input, round(1L to 1, 3L to 3))
-            assertEquals(InvalidRound(2, problem), state.invalidRound)
-            assertEquals(1, state.rounds.size)
-        }
-        val over = play(GameSettings(GameEnd.RoundCount(1)), valid, valid)
-        assertEquals(InvalidRound(2, RoundProblem.GAME_OVER), over.invalidRound)
-        assertNull(play(survivalOnly, valid).invalidRound)
+        val finished = game(3, activity = 90, finish = FinishState(90, manual = true))
+        assertEquals(1L, GameLifecycle.current(listOf(game(1, 50), game(2, 40), finished))?.id)
+        assertEquals(2L, GameLifecycle.current(listOf(game(1, 50), game(2, 50)))?.id)
+        assertNull(GameLifecycle.current(listOf(finished)))
     }
 
     @Test
-    fun playersAreChecked() {
-        assertFailsWith<IllegalArgumentException> { GameEngine(classic).play(listOf(1L), emptyList()) }
-        assertFailsWith<IllegalArgumentException> { GameEngine(classic).play(listOf(1L, 1L), emptyList()) }
-        assertFailsWith<IllegalArgumentException> { GameEngine(classic).play((1L..9L).toList(), emptyList()) }
+    fun finishFollowsTheRoundsUnlessManual() {
+        val over = play(CLASSIC, round(A to 1, B to 100, C to 3))
+        val running = play(CLASSIC)
+        val manual = FinishState(5, manual = true)
+        assertEquals(FinishState(9, manual = false), GameLifecycle.finishAfterChange(over, null, now = 9))
+        assertEquals(FinishState(5, false), GameLifecycle.finishAfterChange(over, FinishState(5, false), now = 9))
+        assertNull(GameLifecycle.finishAfterChange(running, FinishState(5, false), now = 9))
+        assertEquals(manual, GameLifecycle.finishAfterChange(running, manual, now = 9))
     }
 }

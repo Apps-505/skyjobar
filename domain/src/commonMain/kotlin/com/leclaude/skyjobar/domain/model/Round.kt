@@ -1,8 +1,5 @@
 package com.leclaude.skyjobar.domain.model
 
-/** Identifiant d'un joueur. */
-typealias PlayerId = Long
-
 /** Saisie d'une manche : score des cartes de chaque joueur en jeu, avant bonus ou doublement, et joueur qui a fermé. */
 data class RoundInput(val scores: Map<PlayerId, Int>, val closer: PlayerId)
 
@@ -24,6 +21,3 @@ data class PlayerRound(
     val totalAfter: Int,
     val eliminated: Boolean,
 )
-
-/** Résultat d'une manche ; [kitHolders] : joueurs qui ont un kit pour la manche suivante. */
-data class RoundResult(val number: Int, val players: Map<PlayerId, PlayerRound>, val kitHolders: Set<PlayerId>)

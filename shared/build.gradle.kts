@@ -1,15 +1,22 @@
 import org.jetbrains.kotlin.gradle.ExperimentalWasmDsl
 
-// Code commun à l'appli Android et à la version web : thème et écrans (Compose Multiplatform).
+// Code commun à l'appli Android et à la version web : données (Room 3), dépôts, thème et écrans (Compose Multiplatform).
 plugins {
     alias(libs.plugins.kotlin.multiplatform)
     alias(libs.plugins.android.kotlin.multiplatform.library)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.compose.multiplatform)
+    alias(libs.plugins.ksp)
+    alias(libs.plugins.room3)
 }
 
 kotlin {
     jvmToolchain(17)
+
+    compilerOptions {
+        // Classes expect/actual (constructeur de la base Room), encore en bêta dans Kotlin.
+        freeCompilerArgs.add("-Xexpect-actual-classes")
+    }
 
     android {
         namespace = "com.leclaude.skyjobar.shared"
@@ -32,6 +39,10 @@ kotlin {
     sourceSets {
         commonMain.dependencies {
             api(project(":domain"))
+            api(libs.androidx.room3.runtime)
+            implementation(libs.kotlinx.coroutines.core)
+            implementation(project.dependencies.platform(libs.koin.bom))
+            implementation(libs.koin.core)
             implementation(libs.compose.mp.runtime)
             implementation(libs.compose.mp.foundation)
             implementation(libs.compose.mp.ui)
@@ -39,6 +50,16 @@ kotlin {
             implementation(libs.compose.mp.resources)
         }
     }
+}
+
+dependencies {
+    add("kspAndroid", libs.androidx.room3.compiler)
+    add("kspWasmJs", libs.androidx.room3.compiler)
+}
+
+room3 {
+    // Schémas exportés : tests de migration (appli Android) et migrations automatiques.
+    schemaDirectory("$projectDir/schemas")
 }
 
 compose.resources {

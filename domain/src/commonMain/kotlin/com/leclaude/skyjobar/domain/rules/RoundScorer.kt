@@ -2,10 +2,26 @@ package com.leclaude.skyjobar.domain.rules
 
 import com.leclaude.skyjobar.domain.model.Adjustment
 import com.leclaude.skyjobar.domain.model.Closing
+import com.leclaude.skyjobar.domain.model.GameLimits
 import com.leclaude.skyjobar.domain.model.GameSettings
 import com.leclaude.skyjobar.domain.model.PlayerId
 import com.leclaude.skyjobar.domain.model.PlayerRound
 import com.leclaude.skyjobar.domain.model.RoundInput
+
+/** Pourquoi une saisie de manche est refusée. */
+enum class RoundError {
+    /** Il manque le score d'un joueur en jeu. */
+    MISSING_SCORE,
+
+    /** Un score est donné pour un joueur éliminé ou absent. */
+    UNEXPECTED_SCORE,
+
+    /** Score impossible avec 12 cartes. */
+    IMPOSSIBLE_SCORE,
+
+    /** Le joueur qui a fermé n'est pas en jeu. */
+    INVALID_CLOSER,
+}
 
 /** Calcule une manche, dans l'ordre de docs/REGLES.md, § 3. */
 class RoundScorer(private val settings: GameSettings) {
@@ -67,6 +83,14 @@ class RoundScorer(private val settings: GameSettings) {
         total > 0 && total % MILESTONE_STEP == 0 && (limit == null || total < limit)
 
     companion object {
+        /** Erreurs de [input] pour une manche jouée par [players] ; vide si elle est valable. */
+        fun validate(input: RoundInput, players: Collection<PlayerId>): Set<RoundError> = buildSet {
+            if (!input.scores.keys.containsAll(players)) add(RoundError.MISSING_SCORE)
+            if (!players.containsAll(input.scores.keys)) add(RoundError.UNEXPECTED_SCORE)
+            if (!input.scores.values.all(GameLimits::isPossibleScore)) add(RoundError.IMPOSSIBLE_SCORE)
+            if (input.closer !in players) add(RoundError.INVALID_CLOSER)
+        }
+
         const val CLOSING_BONUS = -5
         const val MILESTONE_STEP = 25
     }

@@ -12,3 +12,6 @@ build/
 *.aab
 *.jks
 *.keystore
+
+# Générateur des icônes de joueurs
+tools/player-icons/node_modules/

@@ -5,6 +5,7 @@ import com.leclaude.skyjobar.domain.model.Closing
 import com.leclaude.skyjobar.domain.model.GameEnd
 import com.leclaude.skyjobar.domain.model.GameMode
 import com.leclaude.skyjobar.domain.model.GameSettings
+import com.leclaude.skyjobar.domain.model.PlayerId
 import com.leclaude.skyjobar.domain.model.PlayerRound
 import com.leclaude.skyjobar.domain.model.RoundInput
 import com.leclaude.skyjobar.domain.model.Variants
@@ -13,9 +14,9 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
-private const val ALICE = 1L
-private const val BOB = 2L
-private const val CLEO = 3L
+private val ALICE = PlayerId(1)
+private val BOB = PlayerId(2)
+private val CLEO = PlayerId(3)
 
 class RoundScorerTest {
 
@@ -33,7 +34,7 @@ class RoundScorerTest {
         return RoundScorer(settings).score(mapOf(ALICE to before, BOB to 0), input).getValue(ALICE)
     }
 
-    // Exemples de référence : docs/REGLES.md, § 8.
+    // Exemples de référence : docs/REGLES.md, § 9.
 
     @Test
     fun failedClosingReachingTheLimitIsRescued() {
@@ -150,7 +151,7 @@ class RoundScorerTest {
         assertFalse(result.eliminated)
     }
 
-    private fun kits(totals: Map<Long, Int>, scores: Map<Long, Int>, closer: Long): Set<Long> {
+    private fun kits(totals: Map<PlayerId, Int>, scores: Map<PlayerId, Int>, closer: PlayerId): Set<PlayerId> {
         val scorer = RoundScorer(survival)
         return scorer.kitHolders(scorer.score(totals, RoundInput(scores, closer)))
     }

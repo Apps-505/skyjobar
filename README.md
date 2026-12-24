@@ -2,7 +2,7 @@
 
 Application pour **compter les points au Skyjo**, avec des variantes maison. Android d'abord, puis version web installable, utilisable hors ligne.
 
-> État actuel : socle technique et calcul des scores. L'appli affiche un accueil provisoire ; on ne peut pas encore jouer.
+> État actuel : socle technique, calcul des scores et enregistrement des parties. L'appli affiche un accueil provisoire ; on ne peut pas encore jouer.
 
 ## Avancement
 
@@ -10,7 +10,7 @@ Application pour **compter les points au Skyjo**, avec des variantes maison. And
 |---|---|---|
 | 1. Socle | Structure, règles des agents, CI | En place |
 | 2. Calcul des scores | Toutes les règles et leurs tests | En place |
-| 3. Appli complète | Joueurs, parties, modes, saisie, classement, correction, rappel des règles, graphe, historique, statistiques | À faire |
+| 3. Appli complète | Joueurs, parties, modes, saisie, classement, correction, rappel des règles, graphe, historique, statistiques | En cours (données en place) |
 | 4. Sauvegarde et web | Export, import, version web hors ligne et installable | À faire |
 
 ## Prérequis
@@ -25,6 +25,7 @@ JDK 17, SDK Android 37.1. Appareil ou émulateur : Android 12 (API 31) minimum.
 ./gradlew :domain:koverHtmlReport            # couverture : domain/build/reports/kover/html/
 ./gradlew :app:verifyRoborazziDebug          # tests unitaires et d'écran (comparaison aux références)
 ./gradlew :app:recordRoborazziDebug          # tests d'écran (nouvelles références)
+./gradlew connectedDebugAndroidTest          # tests de la base Room (appareil ou émulateur)
 ./gradlew :shared:compileKotlinWasmJs        # le code commun compile pour le web
 ./gradlew ktlintCheck detekt lintDebug       # style et analyse statique
 CI=true ./gradlew assembleDebug              # comme la CI : les avertissements du compilateur sont bloquants
@@ -36,12 +37,13 @@ Sans ordinateur : chaque passage de la CI produit un APK de debug, dans l'onglet
 
 ```
 domain/   Kotlin Multiplatform (JVM + WebAssembly) : règles du jeu
-shared/   Kotlin Multiplatform (Android + WebAssembly), Compose Multiplatform : écrans, thème, textes (anglais, français)
-app/      Application Android : point d'entrée, tests d'écran
+shared/   Kotlin Multiplatform (Android + WebAssembly), Compose Multiplatform : base Room, dépôts, écrans, thème, textes
+app/      Application Android : point d'entrée, tests d'écran, tests de la base
+tools/    Générateur des icônes de joueurs
 ```
 
 Règles fonctionnelles, qui font foi : [docs/REGLES.md](docs/REGLES.md). Choix techniques : [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). Règles de travail des agents : [AGENTS.md](AGENTS.md).
 
 ## Licence
 
-Tous droits réservés : voir [`LICENSE`](LICENSE). Les polices Inter et Space Grotesk sont sous licence OFL ([docs/licenses/](docs/licenses/)).
+Tous droits réservés : voir [`LICENSE`](LICENSE). Les polices Inter et Space Grotesk sont sous licence OFL, les icônes Fluent Emoji (Microsoft) et leurs mots-clés emojibase sous licence MIT ([docs/licenses/](docs/licenses/)).

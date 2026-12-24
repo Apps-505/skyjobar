@@ -10,20 +10,30 @@ Spécification de la v1, validée par le propriétaire le 2026-12-24. Ce fichier
 - Base technique reprise de papayo-reloaded : joueurs, historique, statistiques, graphe de progression, sauvegarde.
 - Nombre de joueurs : 2 à 8.
 
+### Icônes des joueurs
+
+- Chaque joueur a une icône, affichée dans sa pastille partout dans l'appli : animaux, plantes et objets de Fluent Emoji (Microsoft).
+- **À la création** : une icône est tirée au hasard parmi celles qu'aucun joueur n'a ; si toutes sont prises, parmi toutes. Elle peut être changée avant de valider.
+- **Ensuite** : on touche l'icône pour en choisir une autre, même déjà prise. Recherche par nom ou mot-clé, en français ou en anglais.
+
 ## 2. Fin de partie
 
 Au choix à la création :
 
 - **Limite de points** : 100 par défaut, réglable par multiples de 10. Un nombre maximum de manches peut être ajouté en option.
-- **Nombre de manches** : pas de limite de points. Sauvetage et Survie sont désactivés, Paliers reste disponible.
+- **Nombre de manches** : 5 par défaut, pas de limite de points. Sauvetage et Survie sont désactivés, Paliers reste disponible.
 
 Avec une limite de points et sans Survie, la partie s'arrête dès qu'un total atteint ou dépasse la limite, après application du Sauvetage.
 
-Le plus petit total gagne.
+La partie peut aussi être arrêtée à tout moment ; le classement est alors celui du moment.
+
+Le plus petit total gagne. Les ex æquo partagent leur place et la suivante est sautée (1, 1, 3).
 
 ## 3. Calcul d'une manche
 
-Pour chaque manche, on saisit le score de chaque joueur en jeu et le joueur qui a fermé. Les étapes s'appliquent dans cet ordre :
+L'application rappelle avant chaque manche que le joueur qui a la plus haute somme de ses deux cartes révélées commence.
+
+Pour chaque manche, on saisit le score de chaque joueur en jeu (un total, sans le détail des cartes) et le joueur qui a fermé. Les étapes s'appliquent dans cet ordre :
 
 1. **Fermeture** : voir § 4.
 2. **Kit de secours** : attribué d'après les scores obtenus à l'étape 1.
@@ -32,7 +42,7 @@ Pour chaque manche, on saisit le score de chaque joueur en jeu et le joueur qui 
 5. **Survie** : élimination des joueurs dont le total dépasse la limite.
 6. **Fin de partie** : vérification et classement.
 
-Un score saisi hors de l'intervalle −17 à 142 est impossible avec 12 cartes : l'application affiche une alerte. Le contrôle porte sur le score avant bonus ou doublement.
+Un score saisi hors de l'intervalle −17 à 142 est impossible avec 12 cartes : l'application refuse la manche. Le contrôle porte sur le score avant bonus ou doublement.
 
 ## 4. Variantes calculées par l'application
 
@@ -87,14 +97,44 @@ Un total **exactement égal à la limite** est divisé par deux (100 → 50). Il
 
 Tout mode peut être modifié avant de lancer la partie.
 
-Les derniers réglages utilisés (fin de partie, variantes et leurs options) sont conservés et proposés pour la partie suivante.
+À la première partie, le mode Skyjobar est proposé. Ensuite, l'application propose les derniers réglages utilisés (fin de partie, variantes et leurs options) et les derniers joueurs, dans le même ordre ; tout reste modifiable.
 
-## 7. Correction et sauvegarde
+## 7. Correction
 
-- Toute manche passée peut être corrigée : l'application recalcule totaux, paliers, sauvetages, kits et éliminations.
-- Sauvegarde automatique au fil de la partie.
+- Seule la **dernière manche terminée** peut être corrigée ou supprimée : l'application recalcule totaux, paliers, sauvetages, kits, éliminations et fin de partie.
+- La manche corrigée garde ses propres règles, même si la partie a été modifiée depuis.
+- Supprimer la dernière manche annule aussi une modification prévue après elle.
+- Corriger ou supprimer une manche remet les kits de secours à « non utilisé ».
+- Chaque manche est enregistrée dès sa validation.
 
-## 8. Exemples de référence (limite 100)
+## 8. Vie d'une partie
+
+### Parties en cours
+
+- Plusieurs parties peuvent être en cours. L'accueil propose la dernière utilisée.
+- Une partie peut être supprimée, après confirmation.
+
+### Reprendre ou dupliquer
+
+- **Reprendre** rouvre une partie terminée. **Dupliquer** crée une copie en cours, avec toutes ses manches ; l'originale ne change pas.
+- Si une règle de fin est déjà remplie, il faut d'abord la repousser :
+  - limite de points : une nouvelle limite, assez haute pour que la partie continue ;
+  - nombre de manches : 1, 3 ou 5 manches de plus, ou une valeur libre.
+- Avec Survie, un éliminé dont le total ne dépasse pas la nouvelle limite **revient en jeu**.
+- Les manches d'une copie ne comptent pas une seconde fois dans les statistiques. Si l'originale est supprimée, elles comptent dans la copie.
+
+### Modifier une partie en cours
+
+- On peut changer les joueurs, leur ordre, la fin de partie et les variantes. Les manches jouées gardent leurs règles : tout changement vaut **à partir de la prochaine manche**.
+- **Fin de partie** : elle doit laisser la partie continuer. La limite doit dépasser tous les totaux ; avec Survie, elle peut leur être égale. Le nombre de manches doit dépasser celui des manches jouées.
+- **Arrivée** d'un joueur : il démarre avec un score d'arrivée, proposé à la moyenne des totaux des joueurs en jeu (arrondie) et modifiable. Ce score ne déclenche ni palier ni sauvetage et ne compte pas dans ses statistiques.
+- **Départ** : ses manches restent, il sort du classement et il est affiché à part avec son total au départ. Son kit de secours est perdu.
+- **Retour** d'un joueur parti : comme une arrivée.
+- **Survie** : la désactiver fait revenir tous les éliminés en jeu.
+- Une ligne du tableau des manches garde la trace de chaque modification.
+- Deux modifications avant la même manche n'en font qu'une ; revenir aux paramètres d'avant la supprime.
+
+## 9. Exemples de référence (limite 100)
 
 | Total avant | Situation | Score retenu | Total après |
 |---|---|---|---|
@@ -105,6 +145,6 @@ Les derniers réglages utilisés (fin de partie, variantes et leurs options) son
 | 63 | Ne ferme pas, fait 12 | 12 | 75 → **65** |
 | 90 | Ne ferme pas, fait 11 | 11 | **101**, éliminé en Survie |
 
-## 9. Prévu pour la v2
+## 10. Prévu pour la v2
 
 Contrat et objectifs secrets.
