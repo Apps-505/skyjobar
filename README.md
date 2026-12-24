@@ -2,14 +2,14 @@
 
 Application pour **compter les points au Skyjo**, avec des variantes maison. Android d'abord, puis version web installable, utilisable hors ligne.
 
-> État actuel : socle technique. L'appli affiche un accueil provisoire ; on ne peut pas encore jouer.
+> État actuel : socle technique et calcul des scores. L'appli affiche un accueil provisoire ; on ne peut pas encore jouer.
 
 ## Avancement
 
 | Étape | Contenu | État |
 |---|---|---|
 | 1. Socle | Structure, règles des agents, CI | En place |
-| 2. Calcul des scores | Toutes les règles et leurs tests | À faire |
+| 2. Calcul des scores | Toutes les règles et leurs tests | En place |
 | 3. Appli complète | Joueurs, parties, modes, saisie, classement, correction, rappel des règles, graphe, historique, statistiques | À faire |
 | 4. Sauvegarde et web | Export, import, version web hors ligne et installable | À faire |
 

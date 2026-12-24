@@ -14,5 +14,8 @@ object GameLimits {
     /** Scores possibles avec 12 cartes, avant bonus ou doublement. */
     val ROUND_SCORE = -17..142
 
+    /** Faux si [cards] est impossible avec 12 cartes : l'application affiche alors une alerte. */
+    fun isPossibleScore(cards: Int): Boolean = cards in ROUND_SCORE
+
     fun isValidPointLimit(limit: Int): Boolean = limit > 0 && limit % POINT_LIMIT_STEP == 0
 }
