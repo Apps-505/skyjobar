@@ -27,3 +27,4 @@ Toutes les évolutions notables du projet. Format : [Keep a Changelog](https://k
 - Base Room 3, Koin et tests sur émulateur dans la CI (ADR 0002).
 - Format de sauvegarde JSON version 1 et schéma de base version 2 (ADR 0003).
 - Module `web`, test de fumée et mise en ligne sur Cloudflare Pages (ADR 0004) ; essais sur téléphones simulés (ADR 0005).
+- Publication par une Release GitHub (APK joints) et mises à jour des dépendances par Dependabot.

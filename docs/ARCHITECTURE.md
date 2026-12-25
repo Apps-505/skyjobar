@@ -75,6 +75,6 @@ Décisions : [ADR 0004](adr/0004-version-web.md) et [ADR 0005](adr/0005-telephon
 - **Tests** : `web/smoke/smoke.mjs` (démarrage, base gardée, fichiers hors ligne, base refusée, affichage coupé) à chaque passage de `web.yml` ; `web/smoke/phones` joue une partie complète sur téléphones simulés, à la demande.
 - **Mise en ligne** (`web.yml`) : Cloudflare Pages. Release : `skyjobar.pages.dev` ; `main` : `main.skyjobar.pages.dev` ; PR : `pr-<numéro>.skyjobar.pages.dev`.
 
-## Ajouté plus tard
+## Publication
 
-- Publication des versions Android (GitHub Releases).
+`release.yml` appelle le workflow commun `release-android.yml` du repo standards à la publication d'une Release. Lancé à la main, ou par une PR qui le modifie, c'est un essai à blanc : les APK sont dans les artefacts. Procédure, clés de signature et Dependabot : [README](../README.md#versions-et-releases).

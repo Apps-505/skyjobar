@@ -1,0 +1,24 @@
+name: Dependabot auto-merge
+
+# Active la fusion automatique (squash) d'une PR de Dependabot qui ne contient que des versions mineures
+# ou des correctifs. GitHub la fusionne dès que les checks exigés par le ruleset de main sont verts.
+# Une PR qui contient au moins une version majeure attend le propriétaire.
+#
+# Prérequis (réglages du repo) : « Allow auto-merge » coché et ruleset de main avec checks exigés ;
+# sans ruleset, la PR serait fusionnée tout de suite, sans attendre la CI.
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  auto-merge:
+    if: github.event.pull_request.user.login == 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: Apps-505/standards/.github/actions/dependabot-fusion-auto@main
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
