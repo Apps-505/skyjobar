@@ -5,10 +5,26 @@ import { READ_SCREEN } from './scenario.mjs'
 
 const PORT = 4444
 
-async function request(method, path, body) {
-    const response = await fetch(`http://localhost:${PORT}${path}`, { method, body: body && JSON.stringify(body), signal: AbortSignal.timeout(120000) })
+// Un premier chargement a déjà dépassé une minute sur un simulateur chargé.
+const PAGE_LOAD = 180000
+
+// Panne du simulateur, et non de l'appli : run.mjs rejoue alors la partie.
+const simulatorError = (message) => Object.assign(new Error(message), { simulator: true })
+
+async function request(method, path, body, timeout = 120000) {
+    let response
+    try {
+        response = await fetch(`http://localhost:${PORT}${path}`, { method, body: body && JSON.stringify(body), signal: AbortSignal.timeout(timeout) })
+    } catch (error) {
+        if (error.name === 'TimeoutError') throw simulatorError(`le simulateur ne répond pas (${method} ${path.split('/').slice(3).join('/')})`)
+        throw error
+    }
     const { value } = await response.json()
-    if (value?.error) throw new Error(`${value.error} : ${value.message}`.slice(0, 500))
+    if (value?.error) {
+        const message = `${value.error} : ${value.message}`.slice(0, 500)
+        // « timeout » : page non chargée ; « script timeout », qui peut venir de l'appli, reste un échec.
+        throw ['timeout', 'session not created'].includes(value.error) ? simulatorError(message) : new Error(message)
+    }
     return value
 }
 
@@ -40,6 +56,21 @@ async function openSession(udid, attempts = 3) {
 export async function openIphone(url) {
     const udid = simulator()
     const driver = spawn('safaridriver', ['-p', String(PORT)], { stdio: 'inherit' })
+    const stopped = new Promise((resolve) => driver.once('exit', resolve))
+    // Attendre la fin du pilote : un second essai reprend le même port.
+    const stopDriver = () => {
+        driver.kill()
+        return stopped
+    }
+    try {
+        return await connect(udid, url, stopDriver)
+    } catch (error) {
+        await stopDriver()
+        throw error
+    }
+}
+
+async function connect(udid, url, stopDriver) {
     // Le pilote met parfois plusieurs secondes à répondre.
     for (let i = 0; i < 60; i++) {
         if (await request('GET', '/status').then((s) => s.ready, () => false)) break
@@ -48,7 +79,7 @@ export async function openIphone(url) {
     const { sessionId, capabilities } = await openSession(udid)
     console.log(`Safari ${capabilities.browserVersion}, iOS ${capabilities['safari:platformVersion'] ?? ''}`)
     const session = `/session/${sessionId}`
-    await request('POST', `${session}/timeouts`, { script: 30000, pageLoad: 60000 })
+    await request('POST', `${session}/timeouts`, { script: 30000, pageLoad: PAGE_LOAD })
     const actions = (list) => request('POST', `${session}/actions`, { actions: list })
     const touch = (steps) => actions([{ type: 'pointer', id: 'finger', parameters: { pointerType: 'touch' }, actions: steps }])
     // Safari ne transmet la fin d'un geste qu'à l'ordre suivant : on la demande.
@@ -57,7 +88,7 @@ export async function openIphone(url) {
 
     const phone = {
         backupDialog: 'Enregistrer une sauvegarde ?',
-        open: () => request('POST', `${session}/url`, { url }),
+        open: () => request('POST', `${session}/url`, { url }, PAGE_LOAD + 30000),
         async evaluate(code) {
             const r = await request('POST', `${session}/execute/async`, {
                 script: `const done = arguments[arguments.length - 1];
@@ -93,8 +124,8 @@ export async function openIphone(url) {
             execFileSync('xcrun', ['simctl', 'io', udid, 'screenshot', `iphone-${name}.png`], { stdio: 'ignore' })
         },
         async close() {
-            await request('DELETE', session).catch(() => {})
-            driver.kill()
+            await request('DELETE', session, undefined, 30000).catch(() => {})
+            await stopDriver()
         },
     }
     await phone.open()

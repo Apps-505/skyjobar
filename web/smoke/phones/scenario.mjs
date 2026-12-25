@@ -37,7 +37,8 @@ export async function play(phone, server) {
         } catch (error) {
             if (attempts <= 1) throw error
             await sleep(1000)
-            return readScreen(attempts - 1)
+            // Simulateur muet : une seule relecture, chacune prend deux minutes.
+            return readScreen(error.simulator ? 1 : attempts - 1)
         }
     }
     const step = async (name, action) => {
@@ -52,7 +53,7 @@ export async function play(phone, server) {
             console.log(`Erreurs : ${await phone.evaluate?.('return JSON.stringify(window.scenarioErrors)').catch(String)}`)
             console.log(`Écran : ${screen?.elements.map((e) => `[${e.role}] ${e.text}`).join(' | ')}`)
             await phone.screenshot('echec').catch(() => {})
-            throw new Error(`${name} : ${error.message}`)
+            throw Object.assign(new Error(`${name} : ${error.message}`), { simulator: error.simulator })
         }
     }
 
