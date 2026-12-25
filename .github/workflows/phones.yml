@@ -1,12 +1,18 @@
 name: Téléphones simulés
 
-# Joue une partie complète sur des téléphones simulés : Safari sur iPhone, Chrome et l'appli sur Android.
-# À lancer à la main (onglet Actions › Run workflow).
+# Joue une partie complète sur des téléphones simulés : Safari sur iPhone, Chrome et l'appli sur Android. Voir l'ADR 0005.
+# À lancer à la main (onglet Actions › Run workflow) ; quand : voir AGENTS.md.
 on:
   workflow_dispatch:
+    inputs:
+      iphone:
+        description: Essai sur iPhone (long)
+        type: boolean
+        default: true
 
 permissions:
   contents: read
+  actions: read # site compilé, récupéré par le job iPhone
 
 concurrency:
   group: phones-${{ github.ref }}
@@ -40,19 +46,15 @@ jobs:
 
   # Seul job sur macOS (machine standard, gratuite pour un dépôt public) : le simulateur d'Apple n'existe pas ailleurs.
   # Mac Intel : les Mac ARM (macos-latest) manquent parfois, et le job n'est alors jamais lancé.
+  # Sans « needs » : le simulateur, long à démarrer, se prépare pendant la compilation.
   iphone:
     name: iPhone
-    needs: compile
+    if: inputs.iphone
     runs-on: macos-26-intel
-    # Démarrage jusqu'à 10 min, puis deux essais de 12 min au plus.
-    timeout-minutes: 45
+    # Démarrage et attente du site jusqu'à 20 min, puis deux essais de 12 min au plus.
+    timeout-minutes: 50
     steps:
       - uses: actions/checkout@v7
-
-      - uses: actions/download-artifact@v8
-        with:
-          name: phones-site
-          path: site
 
       - name: Simulateur en français
         run: |
@@ -70,6 +72,11 @@ jobs:
           open -a Simulator
           xcrun simctl launch "$UDID" com.apple.mobilesafari
           echo "UDID=$UDID" >> "$GITHUB_ENV"
+
+      - name: Attente du site compilé
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash web/smoke/phones/wait-site.sh site
 
       - name: Partie complète dans Safari
         working-directory: web/smoke/phones
