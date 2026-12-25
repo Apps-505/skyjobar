@@ -160,6 +160,26 @@ export async function play(phone, server) {
     })
 
     if (phone.evaluate) {
+        // Avant tout rechargement : sur iPhone simulé, Safari met jusqu'à 3 min à lancer l'installation, et recharger
+        // la page pendant cette attente la bloque pour de bon.
+        await step('La version hors ligne est prête', async () => {
+            const deadline = Date.now() + 240000
+            while (!(await phone.evaluate(`
+                const registration = await navigator.serviceWorker.getRegistration()
+                return !!registration?.active && !!navigator.serviceWorker.controller`))) {
+                if (Date.now() > deadline) {
+                    const state = await phone.evaluate(`
+                        if (!navigator.serviceWorker) return 'service worker indisponible'
+                        const registration = await navigator.serviceWorker.getRegistration()
+                        const files = []
+                        for (const key of await caches.keys()) files.push(key + ' : ' + (await (await caches.open(key)).keys()).length)
+                        const states = ['installing', 'waiting', 'active'].map((k) => k + '=' + registration?.[k]?.state)
+                        return JSON.stringify({ states, controller: !!navigator.serviceWorker.controller, files })`)
+                    throw new Error(`version hors ligne non installée ${state}`)
+                }
+                await sleep(1000)
+            }
+        })
         await step('Recharger la page garde l\'écran ouvert', async () => {
             await phone.evaluate('window.beforeReload = true; setTimeout(() => location.reload(), 200)')
             // Attendre la nouvelle page : un téléphone lent affiche encore l'ancienne pendant quelques secondes.
@@ -193,23 +213,6 @@ export async function play(phone, server) {
 
     if (!phone.evaluate) return
     await step('L\'appli marche sans réseau', async () => {
-        const deadline = Date.now() + 180000
-        while (!(await phone.evaluate(`
-            const registration = await navigator.serviceWorker.getRegistration()
-            return !!registration?.active && !!navigator.serviceWorker.controller`))) {
-            if (Date.now() > deadline) {
-                const state = await phone.evaluate(`
-                    if (!navigator.serviceWorker) return 'service worker indisponible'
-                    const registration = await navigator.serviceWorker.getRegistration()
-                    const files = []
-                    for (const key of await caches.keys()) files.push(key + ' : ' + (await (await caches.open(key)).keys()).length)
-                    const states = ['installing', 'waiting', 'active'].map((k) => k + '=' + registration?.[k]?.state)
-                    const manual = await navigator.serviceWorker.register('sw.js').then(() => 'ok', (e) => String(e))
-                    return JSON.stringify({ states, controller: !!navigator.serviceWorker.controller, files, manual })`)
-                throw new Error(`version hors ligne non installée ${state}`)
-            }
-            await sleep(1000)
-        }
         await server.stop()
         await phone.open()
         await gameIsKept()
