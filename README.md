@@ -44,7 +44,7 @@ Sans ordinateur : chaque passage de la CI produit un APK de debug, dans l'onglet
 
 La mise en ligne demande deux secrets du dépôt (*Settings › Secrets and variables › Actions*) : `CLOUDFLARE_API_TOKEN` (permission *Account › Cloudflare Pages › Edit*) et `CLOUDFLARE_ACCOUNT_ID`. Sans eux, le site est seulement construit et testé ; il reste téléchargeable dans l'onglet **Actions** (artefact `skyjobar-web`).
 
-`phones.yml` (« Téléphones simulés ») joue une partie complète dans Safari sur iPhone, dans Chrome et dans l'appli sur Android. Onglet Actions → *Téléphones simulés* → *Run workflow*, sur la branche de la PR.
+`phones.yml` (« Téléphones simulés ») joue une partie complète dans Safari sur iPhone, dans Chrome et dans l'appli sur Android. Onglet Actions → *Téléphones simulés* → *Run workflow*, sur la branche de la PR. L'iPhone, plus long, se décoche quand le code propre au web ne change pas ([ADR 0005](docs/adr/0005-telephones-simules.md)).
 
 ## Organisation du code
 

@@ -1,5 +1,6 @@
 // Usage : node run.mjs iphone|chrome|app|local [dossier du site]
 // local : sans téléphone, avec Chrome réglé comme un téléphone (rapide, pour mettre au point le scénario).
+import { appendFileSync, readdirSync, renameSync } from 'node:fs'
 import { start } from './server.mjs'
 import { play } from './scenario.mjs'
 
@@ -42,7 +43,11 @@ for (let attempt = 1; attempt <= ATTEMPTS; attempt++) {
             process.exitCode = 1
             break
         }
-        console.log(`::warning::${message} — panne du simulateur, la partie est rejouée`)
+        const warning = `${message} : panne du simulateur, partie rejouée. Lire cet échec avant de conclure.`
+        console.log(`::warning::${warning}`)
+        if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, `⚠️ ${warning}\n`)
+        // Captures du premier essai gardées à part.
+        for (const file of readdirSync('.')) if (/^iphone-.*\.png$/.test(file)) renameSync(file, `essai-1-${file}`)
     }
 }
 process.exit()

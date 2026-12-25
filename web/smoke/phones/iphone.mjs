@@ -3,7 +3,7 @@
 import { execFileSync, spawn } from 'node:child_process'
 import { READ_SCREEN } from './scenario.mjs'
 
-const PORT = 4444
+let port = 4444
 
 // Un premier chargement a déjà dépassé une minute sur un simulateur chargé.
 const PAGE_LOAD = 180000
@@ -14,10 +14,10 @@ const simulatorError = (message) => Object.assign(new Error(message), { simulato
 async function request(method, path, body, timeout = 120000) {
     let response
     try {
-        response = await fetch(`http://localhost:${PORT}${path}`, { method, body: body && JSON.stringify(body), signal: AbortSignal.timeout(timeout) })
+        response = await fetch(`http://localhost:${port}${path}`, { method, body: body && JSON.stringify(body), signal: AbortSignal.timeout(timeout) })
     } catch (error) {
-        if (error.name === 'TimeoutError') throw simulatorError(`le simulateur ne répond pas (${method} ${path.split('/').slice(3).join('/')})`)
-        throw error
+        // Sans réponse, ou pilote arrêté.
+        throw simulatorError(`le simulateur ne répond pas (${method} ${path.split('/').slice(3).join('/')} : ${error.cause?.code ?? error.name})`)
     }
     const { value } = await response.json()
     if (value?.error) {
@@ -53,17 +53,25 @@ async function openSession(udid, attempts = 3) {
     }
 }
 
-// Un seul pilote pour tous les essais : relancé, safaridriver s'arrête aussitôt en erreur (vu sur macOS 26).
+// Un seul pilote pour tous les essais : safaridriver met longtemps à redémarrer et s'arrête parfois à peine lancé.
 let driver
+process.once('exit', () => driver?.kill())
 async function startDriver() {
-    if (driver) return
-    driver = spawn('safaridriver', ['-p', String(PORT)], { stdio: 'inherit' })
-    process.once('exit', () => driver.kill())
-    // Le pilote met parfois plusieurs secondes à répondre.
-    for (let i = 0; i < 60; i++) {
-        if (await request('GET', '/status').then((s) => s.ready, () => false)) break
+    for (let i = 0; i < 120; i++) {
+        if (!driver || driver.exitCode !== null || driver.signalCode !== null) {
+            if (driver) console.log(`safaridriver arrêté (${driver.exitCode ?? driver.signalCode}) : on le relance`)
+            driver = spawn('safaridriver', ['-p', String(port)], { stdio: 'inherit' })
+        }
+        if (await request('GET', '/status', undefined, 10000).then((s) => s.ready, () => false)) return
         await new Promise((resolve) => setTimeout(resolve, 1000))
     }
+    throw simulatorError('safaridriver ne répond pas')
+}
+// Pilote bloqué : le suivant prend un autre port, le premier pouvant rester occupé.
+function dropDriver() {
+    driver?.kill('SIGKILL')
+    driver = undefined
+    port++
 }
 
 export async function openIphone(url) {
@@ -117,7 +125,7 @@ export async function openIphone(url) {
             execFileSync('xcrun', ['simctl', 'io', udid, 'screenshot', `iphone-${name}.png`], { stdio: 'ignore' })
         },
         async close() {
-            await request('DELETE', session, undefined, 30000).catch(() => {})
+            await request('DELETE', session, undefined, 30000).catch(dropDriver)
         },
     }
     try {

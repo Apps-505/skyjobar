@@ -18,6 +18,9 @@ Les autres tests ne jouent pas une partie comme sur un téléphone : captures su
 | Chrome sur Android | Émulateur Android 16 avec services Google (Chrome 133) | Protocole d'inspection de Chrome, par `adb` |
 | Appli Android | Même émulateur | `adb` et `uiautomator` |
 
+- **iPhone moins souvent** (choix du propriétaire, 2026-12-25) : avant chaque publication et pour le code propre au web ; sinon, l'essai Android suffit (case « Essai sur iPhone » décochée).
+- **Simulateur démarré pendant la compilation** : le job iPhone attend ensuite le site compilé (`wait-site.sh`).
+- **Second essai réservé aux pannes du simulateur** : page non chargée en trois minutes, commande sans réponse, Safari ou son pilote arrêté. La partie est rejouée une fois, sans données, avec un avertissement à lire. Une erreur de l'appli reste un échec immédiat. `safaridriver` est gardé d'un essai à l'autre, car il redémarre mal.
 - Le scénario lit l'arbre d'accessibilité et appuie aux positions indiquées : il vérifie aussi que l'écran est lisible par un lecteur d'écran.
 - **Aucune dépendance ajoutée.** Écartés : Appium et Maestro (plus lourds) ; Playwright sur Android (lancement de Chrome bloqué à l'essai) ; WebKit sous Linux (n'est pas Safari).
 - **Exception à la règle commune « machines standard `ubuntu-latest` uniquement »** : le job iPhone tourne sur macOS, seul système où le simulateur existe. Machine `macos-26-intel`, standard et gratuite pour un dépôt public ; les Mac ARM (`macos-latest`) n'ont pas été attribués par GitHub dans plusieurs essais. Les autres jobs restent sur `ubuntu-latest`.
@@ -28,5 +31,6 @@ Les autres tests ne jouent pas une partie comme sur un téléphone : captures su
 - Un texte d'interface modifié peut demander d'adapter le scénario.
 - Limites : le texte est inséré dans le champ actif, le clavier affiché n'est pas touché ; sur iPhone et dans Chrome, la sauvegarde est proposée mais aucun fichier n'est enregistré.
 - Non couvert : sur iPhone simulé, recharger la page avant que Safari ait commencé à installer la version hors ligne (jusqu'à 3 min) bloque cette installation. Le scénario attend donc qu'elle soit prête avant de recharger. Non vérifié sur un vrai iPhone.
-- Le simulateur d'iPhone tombe parfois en panne (page non chargée en trois minutes, commande sans réponse, Safari qui ne s'ouvre pas) : la partie est alors rejouée une fois, sans données, avec un avertissement dans le journal. Une erreur de l'appli reste un échec immédiat. Contrepartie : un blocage passager de l'appli peut ressembler à une panne ; lire l'avertissement.
+- Un blocage passager de l'appli peut ressembler à une panne du simulateur : lire l'avertissement.
+- Un défaut propre à l'iPhone, venu de la base ou d'une dépendance, peut n'apparaître qu'avant la publication.
 - Un vrai téléphone reste nécessaire pour l'installation sur l'écran d'accueil, la fluidité et la conservation des données après plusieurs semaines.

@@ -16,9 +16,13 @@ const TYPES = {
     '.webmanifest': 'application/manifest+json',
 }
 
+// Fichiers demandés à l'installation de la version hors ligne : leur heure dans le journal aide à comprendre un blocage.
+const OFFLINE_FILES = ['/sw.js', '/offline-files.json', '/offline-icons.json']
+
 export async function start(root, port) {
     const server = createServer(async (request, response) => {
         const path = decodeURIComponent(new URL(request.url, 'http://localhost').pathname)
+        if (OFFLINE_FILES.includes(path)) console.log(`  ${new Date().toISOString().slice(11, 19)} demande de ${path}`)
         const file = join(root, normalize(path === '/' ? '/index.html' : path))
         try {
             const body = await readFile(file)
