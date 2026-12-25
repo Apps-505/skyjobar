@@ -23,7 +23,10 @@ jobs:
       - uses: Apps-505/standards/.github/actions/preparer-gradle@main
 
       - name: Site et APK
-        run: ./gradlew :web:wasmJsBrowserDistribution :app:assembleDebug
+        # L'une après l'autre : lancées ensemble, les générations de Room (kspKotlinWasmJs et kspAndroidMain) se figent parfois.
+        run: |
+          ./gradlew :app:assembleDebug
+          ./gradlew :web:wasmJsBrowserDistribution
 
       - uses: actions/upload-artifact@v7
         with:
