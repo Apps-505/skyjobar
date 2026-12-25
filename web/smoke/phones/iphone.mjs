@@ -53,29 +53,22 @@ async function openSession(udid, attempts = 3) {
     }
 }
 
-export async function openIphone(url) {
-    const udid = simulator()
-    const driver = spawn('safaridriver', ['-p', String(PORT)], { stdio: 'inherit' })
-    const stopped = new Promise((resolve) => driver.once('exit', resolve))
-    // Attendre la fin du pilote : un second essai reprend le même port.
-    const stopDriver = () => {
-        driver.kill()
-        return stopped
-    }
-    try {
-        return await connect(udid, url, stopDriver)
-    } catch (error) {
-        await stopDriver()
-        throw error
-    }
-}
-
-async function connect(udid, url, stopDriver) {
+// Un seul pilote pour tous les essais : relancé, safaridriver s'arrête aussitôt en erreur (vu sur macOS 26).
+let driver
+async function startDriver() {
+    if (driver) return
+    driver = spawn('safaridriver', ['-p', String(PORT)], { stdio: 'inherit' })
+    process.once('exit', () => driver.kill())
     // Le pilote met parfois plusieurs secondes à répondre.
     for (let i = 0; i < 60; i++) {
         if (await request('GET', '/status').then((s) => s.ready, () => false)) break
         await new Promise((resolve) => setTimeout(resolve, 1000))
     }
+}
+
+export async function openIphone(url) {
+    const udid = simulator()
+    await startDriver()
     const { sessionId, capabilities } = await openSession(udid)
     console.log(`Safari ${capabilities.browserVersion}, iOS ${capabilities['safari:platformVersion'] ?? ''}`)
     const session = `/session/${sessionId}`
@@ -125,9 +118,13 @@ async function connect(udid, url, stopDriver) {
         },
         async close() {
             await request('DELETE', session, undefined, 30000).catch(() => {})
-            await stopDriver()
         },
     }
-    await phone.open()
+    try {
+        await phone.open()
+    } catch (error) {
+        await phone.close() // une seule session à la fois
+        throw error
+    }
     return phone
 }
