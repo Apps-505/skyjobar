@@ -7,7 +7,7 @@ Skyjobar compte les points : un seul téléphone suffit pour la table, et les ca
 - **Partie en cours** : classement et bouton **Reprendre**.
 - **Nouvelle partie**.
 - **Dernières parties** : touchez-en une pour la revoir.
-- Menu **⋮** : thème clair, sombre ou celui du téléphone, et sauvegarde.
+- Menu **⋮** : thème clair, sombre ou celui du téléphone, sauvegarde, installation (version web) et **À propos**.
 
 En bas de l'écran : **Accueil**, **Historique** et **Joueurs**.
 
@@ -77,3 +77,11 @@ Vos parties ne sont que sur votre appareil : gardez-en une copie.
 - **À la main** : menu **⋮**, **Exporter dans un dossier** ou **Partager une sauvegarde**.
 - **Récupérer** : menu **⋮**, **Importer une sauvegarde**. **Fusionner** ajoute ce qui manque ; **Remplacer** efface d'abord vos joueurs et vos parties.
 - Sur un nouvel appareil, l'accueil propose de **Restaurer** une sauvegarde.
+
+## Version web
+
+- **Installer** : menu **⋮** de l'accueil, **Installer l'appli**. Sur iPhone, dans Safari : **Partager**, puis **Sur l'écran d'accueil**.
+- **Sans réseau** : l'appli fonctionne une fois le site ouvert une première fois.
+- **Nouvelle version disponible** : touchez **Recharger**, ou fermez le bandeau pour l'avoir à la prochaine ouverture.
+- Vos parties restent dans ce navigateur : elles ne suivent pas sur un autre appareil. Passez par une sauvegarde.
+- **Impossible d'ouvrir vos parties** : fermez les autres onglets de l'appli, puis **Réessayer**. La navigation privée peut en être la cause.

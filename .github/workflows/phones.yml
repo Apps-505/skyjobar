@@ -1,0 +1,122 @@
+name: Téléphones simulés
+
+# Joue une partie complète sur des téléphones simulés : Safari sur iPhone, Chrome et l'appli sur Android.
+# À lancer à la main (onglet Actions › Run workflow).
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: phones-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  compile:
+    name: Compilation
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: Apps-505/standards/.github/actions/preparer-gradle@main
+
+      - name: Site et APK
+        run: ./gradlew :web:wasmJsBrowserDistribution :app:assembleDebug
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: phones-site
+          path: web/build/dist/wasmJs/productionExecutable/
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: phones-apk
+          path: app/build/outputs/apk/debug/*.apk
+
+  # Seul job sur macOS (machine standard, gratuite pour un dépôt public) : le simulateur d'Apple n'existe pas ailleurs.
+  # Mac Intel : les Mac ARM (macos-latest) manquent parfois, et le job n'est alors jamais lancé.
+  iphone:
+    name: iPhone
+    needs: compile
+    runs-on: macos-26-intel
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/download-artifact@v7
+        with:
+          name: phones-site
+          path: site
+
+      - name: Simulateur en français
+        run: |
+          UDID=$(xcrun simctl list devices available --json | jq -r '
+            [.devices | to_entries[] | select(.key | contains("iOS")) | .value[] | select(.name | test("^iPhone [0-9]+$"))] | last | .udid')
+          xcrun simctl list devices | grep "$UDID"
+          xcrun simctl boot "$UDID"
+          xcrun simctl bootstatus "$UDID" -b | tail -1
+          xcrun simctl spawn "$UDID" defaults write "Apple Global Domain" AppleLanguages -array fr-FR
+          xcrun simctl spawn "$UDID" defaults write "Apple Global Domain" AppleLocale -string fr_FR
+          # Réglages › Safari › Avancé : automatisation à distance
+          xcrun simctl spawn "$UDID" defaults write com.apple.webinspectord RemoteInspectorEnabled -bool true
+          xcrun simctl spawn "$UDID" defaults write com.apple.webinspectord RemoteAutomationEnabled -bool true
+          sudo safaridriver --enable
+          open -a Simulator
+          xcrun simctl launch "$UDID" com.apple.mobilesafari
+          echo "UDID=$UDID" >> "$GITHUB_ENV"
+
+      - name: Partie complète dans Safari
+        working-directory: web/smoke/phones
+        run: node run.mjs iphone ../../../site
+
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: screenshots-iphone
+          path: web/smoke/phones/*.png
+
+  android:
+    name: Android
+    needs: compile
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/download-artifact@v7
+        with:
+          name: phones-site
+          path: site
+
+      - uses: actions/download-artifact@v7
+        with:
+          name: phones-apk
+          path: apk
+
+      - name: Préparation
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      # Android 16 avec les services Google : la première image dont Chrome (133) sait lire le site.
+      - name: Partie complète dans Chrome et dans l'appli
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 36
+          arch: x86_64
+          target: google_apis
+          profile: pixel_7
+          disk-size: 4096M
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          disable-animations: true
+          working-directory: web/smoke/phones
+          script: bash android.sh ../../../site ../../../apk
+
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: screenshots-android
+          path: web/smoke/phones/*.png

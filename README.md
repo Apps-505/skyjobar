@@ -2,7 +2,7 @@
 
 Application pour **compter les points au Skyjo**, avec des variantes maison. Android d'abord, puis version web installable, utilisable hors ligne.
 
-> État actuel : une partie se joue de bout en bout (création, saisie, classement, correction, fin). Historique, statistiques et modification en cours de partie sont en place. La sauvegarde aussi. La version web arrive ensuite.
+> État actuel : une partie se joue de bout en bout (création, saisie, classement, correction, fin). Historique, statistiques et modification en cours de partie sont en place. La sauvegarde et la version web aussi. Reste la publication.
 
 ## Avancement
 
@@ -12,7 +12,8 @@ Application pour **compter les points au Skyjo**, avec des variantes maison. And
 | 2. Calcul des scores | Toutes les règles et leurs tests | En place |
 | 3. Appli complète | Joueurs, parties, modes, saisie, classement, correction, rappel des règles, graphe, historique, statistiques | En place |
 | 4. Sauvegarde et web | Export, import, sauvegarde automatique en fin de partie | En place |
-| | Version web hors ligne et installable | À faire |
+| | Version web hors ligne et installable | En place |
+| | Publication des versions | À faire |
 
 ## Prérequis
 
@@ -27,12 +28,23 @@ JDK 17, SDK Android 37.1. Appareil ou émulateur : Android 12 (API 31) minimum.
 ./gradlew :app:verifyRoborazziDebug          # tests unitaires et d'écran (comparaison aux références)
 ./gradlew :app:recordRoborazziDebug          # tests d'écran (nouvelles références)
 ./gradlew connectedDebugAndroidTest          # tests de la base et des fenêtres avec saisie (appareil ou émulateur)
-./gradlew :shared:compileKotlinWasmJs        # le code commun compile pour le web
+./gradlew :web:wasmJsBrowserDistribution     # site : web/build/dist/wasmJs/productionExecutable/
+(cd web/smoke && npm ci && npm run smoke)     # test de fumée du site compilé (Chrome installé)
+(cd web/smoke/phones && node run.mjs local)  # partie complète, Chrome réglé comme un téléphone
+./gradlew kotlinWasmUpgradeYarnLock          # après un changement de dépendance web : versions npm figées
 ./gradlew ktlintCheck detekt lintDebug       # style et analyse statique
 CI=true ./gradlew assembleDebug              # comme la CI : les avertissements du compilateur sont bloquants
 ```
 
 Sans ordinateur : chaque passage de la CI produit un APK de debug, dans l'onglet **Actions** de GitHub (artefact `skyjobar-debug-apk`).
+
+## Version web
+
+`web.yml` construit et teste le site à chaque PR, puis le met en ligne sur Cloudflare Pages : <https://skyjobar.pages.dev> pour une Release, <https://main.skyjobar.pages.dev> pour `main`, `https://pr-<numéro>.skyjobar.pages.dev` pour une PR.
+
+La mise en ligne demande deux secrets du dépôt (*Settings › Secrets and variables › Actions*) : `CLOUDFLARE_API_TOKEN` (permission *Account › Cloudflare Pages › Edit*) et `CLOUDFLARE_ACCOUNT_ID`. Sans eux, le site est seulement construit et testé ; il reste téléchargeable dans l'onglet **Actions** (artefact `skyjobar-web`).
+
+`phones.yml` (« Téléphones simulés ») joue une partie complète dans Safari sur iPhone, dans Chrome et dans l'appli sur Android. Onglet Actions → *Téléphones simulés* → *Run workflow*, sur la branche de la PR.
 
 ## Organisation du code
 
@@ -40,10 +52,15 @@ Sans ordinateur : chaque passage de la CI produit un APK de debug, dans l'onglet
 domain/   Kotlin Multiplatform (JVM + WebAssembly) : règles du jeu
 shared/   Kotlin Multiplatform (Android + WebAssembly), Compose Multiplatform : base Room, dépôts, écrans, thème, textes
 app/      Application Android : point d'entrée, tests d'écran, tests de la base
+web/      Version web : point d'entrée, page, mode hors ligne, tests dans le navigateur
 tools/    Générateur des icônes de joueurs
 ```
 
 Guide utilisateur : [docs/GUIDE.md](docs/GUIDE.md). Règles fonctionnelles, qui font foi : [docs/REGLES.md](docs/REGLES.md). Choix techniques : [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). Règles de travail des agents : [AGENTS.md](AGENTS.md).
+
+## Confidentialité
+
+Aucune donnée collectée : [PRIVACY.md](PRIVACY.md).
 
 ## Licence
 

@@ -1,5 +1,6 @@
 package com.leclaude.skyjobar.feature.home
 
+import androidx.compose.foundation.layout.size
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.leclaude.skyjobar.core.TimeSource
@@ -17,6 +18,7 @@ import com.leclaude.skyjobar.data.repository.GameRepository
 import com.leclaude.skyjobar.data.repository.PlayerRepository
 import com.leclaude.skyjobar.data.settings.SettingsRepository
 import com.leclaude.skyjobar.platform.BackupMode
+import com.leclaude.skyjobar.platform.InstallOption
 import com.leclaude.skyjobar.platform.PlatformFeatures
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -64,6 +66,7 @@ data class BackupUiState(
     val backupMode: BackupMode = BackupMode.AUTO,
     val autoBackupSet: Boolean = false,
     val proposeBackup: Boolean = true,
+    val installOption: InstallOption = InstallOption.NONE,
 )
 
 @Suppress("LongParameterList", "TooManyFunctions") // Point d'entrée de toutes les actions de sauvegarde de l'accueil.
@@ -80,16 +83,17 @@ class BackupViewModel(
     private val local = MutableStateFlow(BackupUiState())
 
     private val environment = combine(
+        platform.installOption,
         platform.storageProtected,
         playerRepository.observePlayers(),
-    ) { protected, players -> protected to players.isEmpty() }
+    ) { install, protected, players -> Triple(install, protected, players.isEmpty()) }
 
     val uiState: StateFlow<BackupUiState> = combine(
         settingsRepository.observeBackup(),
         gameRepository.observeGames(),
         environment,
         local,
-    ) { settings, games, (protected, noPlayers), state ->
+    ) { settings, games, (install, protected, noPlayers), state ->
         val autoActive = platform.backupMode == BackupMode.AUTO && settings.autoBackupUri != null
         state.copy(
             reminder = BackupReminder.check(timeSource.now(), settings, games, autoActive),
@@ -98,6 +102,7 @@ class BackupViewModel(
             backupMode = platform.backupMode,
             autoBackupSet = settings.autoBackupUri != null,
             proposeBackup = settings.proposeBackup,
+            installOption = install,
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), BackupUiState())
 
@@ -157,6 +162,8 @@ class BackupViewModel(
     fun enableProposeBackup() {
         viewModelScope.launch { settingsRepository.setProposeBackup(true) }
     }
+
+    fun install() = platform.install()
 
     /** Lit et vérifie le fichier ; s'il y a déjà des données, demande s'il faut fusionner ou remplacer. */
     @Suppress("SwallowedException")

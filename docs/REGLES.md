@@ -178,7 +178,18 @@ Pour un joueur arrivé ou parti en cours de partie, seules les manches qu'il a j
 - Si l'application ne contient ni joueur ni partie, elle propose de restaurer une sauvegarde ou de commencer sans.
 - « Commencer sans » : la proposition ne revient plus ; l'import reste dans le menu ⋮.
 
-## 11. Exemples de référence (limite 100)
+## 11. Version web, versions et À propos
+
+- **Installation** sur l'écran d'accueil (Android et iPhone) : entrée « Installer l'appli » du menu ⋮ (sur iPhone : mode d'emploi « Partager › Sur l'écran d'accueil »), masquée une fois l'appli installée. Orientation libre.
+- **Hors ligne** : une fois chargé, le site fonctionne sans réseau, icônes des joueurs comprises (toutes téléchargées à la première visite).
+- **Protection des données** : le site demande au navigateur de ne pas effacer ses données ; s'il refuse, un message discret, une seule fois sur l'accueil : « Pensez à sauvegarder régulièrement ». Il reste affiché jusqu'à l'appui sur OK, puis ne revient plus.
+- **Base impossible à ouvrir** (erreur, ou pas de réponse après 75 secondes) : l'appli est remplacée par le message « Impossible d'ouvrir vos parties », avec un bouton **Réessayer** qui recharge la page. Rien ne serait enregistré autrement.
+- **Affichage coupé par le navigateur** (mémoire insuffisante, retour d'arrière-plan, surtout sur iPhone) : la page se recharge seule et rouvre le même écran. Une saisie de manche non validée est perdue.
+- **Adresse** : recharger la page garde l'écran ouvert ; les boutons Précédent et Suivant du navigateur fonctionnent.
+- **Nouvelle version** : bandeau « Nouvelle version disponible » avec un bouton Recharger, refermable ; la nouvelle version s'applique de toute façon à la prochaine ouverture.
+- **À propos** (menu ⋮, web et Android) : version, licences et politique de confidentialité ([`PRIVACY.md`](../PRIVACY.md)), ouverte dans le navigateur. Une fonction qui change les données utilisées, les autorisations ou l'accès à Internet met à jour `PRIVACY.md`, en français et en anglais, avec sa date.
+
+## 12. Exemples de référence (limite 100)
 
 | Total avant | Situation | Score retenu | Total après |
 |---|---|---|---|
@@ -189,6 +200,6 @@ Pour un joueur arrivé ou parti en cours de partie, seules les manches qu'il a j
 | 63 | Ne ferme pas, fait 12 | 12 | 75 → **65** |
 | 90 | Ne ferme pas, fait 11 | 11 | **101**, éliminé en Survie |
 
-## 12. Prévu pour la v2
+## 13. Prévu pour la v2
 
 Contrat et objectifs secrets.

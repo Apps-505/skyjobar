@@ -1,0 +1,166 @@
+name: Web
+
+# Met en ligne la version web sur Cloudflare Pages (projet skyjobar) :
+# - publication d'une Release vX.Y.Z → production : https://skyjobar.pages.dev
+#   (pré-version : construite et testée, pas mise en ligne)
+# - push sur main   → version de test : https://main.skyjobar.pages.dev
+# - pull request    → aperçu : https://pr-<numéro>.skyjobar.pages.dev
+# Secrets nécessaires : CLOUDFLARE_API_TOKEN (permission Account › Cloudflare Pages › Edit), CLOUDFLARE_ACCOUNT_ID.
+# Sans eux (PR de Dependabot, par exemple), le site est construit et testé mais pas mis en ligne.
+on:
+  push:
+    branches: [main]
+  release:
+    types: [published]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: web-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  PROJECT: skyjobar
+
+jobs:
+  # Sur une PR, évite le travail inutile selon les fichiers modifiés ; sur main, tout est vérifié.
+  portee:
+    name: Portée web
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      code: ${{ steps.portee.outputs.code }}
+      base: ${{ steps.portee.outputs.base }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 2 # commit de fusion de la PR et son premier parent, main
+
+      # Chemins propres à l'appli et exemples : .github/portee-ci.txt.
+      - uses: Apps-505/standards/.github/actions/portee-ci@main
+        id: portee
+
+  deploy:
+    needs: portee
+    # Sauté, un job exigé compte comme réussi : on ne saute que sur un « false » explicite, jamais si « portee » échoue.
+    if: ${{ !cancelled() && needs.portee.outputs.code != 'false' }}
+    runs-on: ubuntu-latest
+    env:
+      # Une pré-version n'est pas mise en ligne : la production reste sur la dernière version normale.
+      HAS_CLOUDFLARE: ${{ secrets.CLOUDFLARE_API_TOKEN != '' && secrets.CLOUDFLARE_ACCOUNT_ID != '' && !github.event.release.prerelease }}
+    steps:
+      - uses: actions/checkout@v7
+
+      # Étapes communes aux applis : repo Apps-505/standards, dossier .github/actions.
+      - uses: Apps-505/standards/.github/actions/preparer-gradle@main
+
+      # Version affichée dans « À propos » : l'étiquette pour une release, sinon gradle.properties.
+      - name: Build web
+        run: |
+          case "$GITHUB_REF" in
+            refs/tags/v*) ./gradlew :web:wasmJsBrowserDistribution -Pskyjobar.version="${GITHUB_REF_NAME#v}" ;;
+            *) ./gradlew :web:wasmJsBrowserDistribution ;;
+          esac
+
+      # Les versions des paquets npm de la version web sont figées dans le dépôt.
+      - name: Dépendances npm enregistrées
+        run: |
+          if [ -n "$(git status --porcelain kotlin-js-store)" ]; then
+            echo "::error::kotlin-js-store/ modifié ou absent : lancer le workflow « Captures de référence » pour l'enregistrer"
+            git status --porcelain kotlin-js-store
+            exit 1
+          fi
+
+      # Site téléchargeable depuis la page du workflow ; à servir avec les en-têtes de _headers (voir docs/ARCHITECTURE.md).
+      - name: Upload web build
+        uses: actions/upload-artifact@v7
+        with:
+          name: skyjobar-web
+          path: web/build/dist/wasmJs/productionExecutable/
+
+      # Test de fumée dans Chrome : démarrage sans erreur, base SQLite créée dans le navigateur et gardée au rechargement.
+      - name: Test de fumée web
+        working-directory: web/smoke
+        run: |
+          npm ci --no-audit --no-fund
+          npm run smoke
+
+      - name: Upload capture du test web
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: web-smoke-screenshot
+          path: web/smoke/smoke-*.png
+          if-no-files-found: ignore
+
+      # Production pour une Release (son étiquette vX.Y.Z), sinon une branche d'aperçu.
+      - name: Choix de la cible
+        id: target
+        run: |
+          case "$GITHUB_REF" in
+            refs/tags/v*) echo "branch=production" >> "$GITHUB_OUTPUT" ;;
+            refs/pull/*) echo "branch=pr-${{ github.event.pull_request.number }}" >> "$GITHUB_OUTPUT" ;;
+            *) echo "branch=${GITHUB_REF_NAME//\//-}" >> "$GITHUB_OUTPUT" ;;
+          esac
+
+      # Le projet Cloudflare est créé au premier passage ; sa branche de production s'appelle « production ».
+      - name: Projet Cloudflare
+        if: env.HAS_CLOUDFLARE == 'true'
+        id: project
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          API=https://api.cloudflare.com/client/v4
+          STATUS=$(curl -s -o project.json -w '%{http_code}' \
+            -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" \
+            "$API/accounts/$CLOUDFLARE_ACCOUNT_ID/pages/projects/$PROJECT")
+          case "$STATUS" in
+            200) echo "exists=true" >> "$GITHUB_OUTPUT" ;;
+            404) echo "exists=false" >> "$GITHUB_OUTPUT" ;;
+            *)
+              # Diagnostic sans afficher de secret : erreurs renvoyées par Cloudflare et validité du jeton.
+              echo "::error::Accès à Cloudflare refusé (HTTP $STATUS) : vérifier les secrets et la permission du jeton"
+              jq -c '.errors' project.json || true
+              echo "Jeton de compte :"
+              curl -s -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" \
+                "$API/accounts/$CLOUDFLARE_ACCOUNT_ID/tokens/verify" | jq -c '{success, errors, status: .result.status}' || true
+              echo "Jeton utilisateur :"
+              curl -s -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" \
+                "$API/user/tokens/verify" | jq -c '{success, errors, status: .result.status}' || true
+              exit 1 ;;
+          esac
+
+      - name: Création du projet Cloudflare
+        if: env.HAS_CLOUDFLARE == 'true' && steps.project.outputs.exists == 'false'
+        uses: cloudflare/wrangler-action@v4
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages project create ${{ env.PROJECT }} --production-branch=production
+
+      - name: Mise en ligne
+        if: env.HAS_CLOUDFLARE == 'true'
+        id: deploy
+        uses: cloudflare/wrangler-action@v4
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: >-
+            pages deploy web/build/dist/wasmJs/productionExecutable
+            --project-name=${{ env.PROJECT }}
+            --branch=${{ steps.target.outputs.branch }}
+            --commit-hash=${{ github.sha }}
+
+      - name: Adresse
+        if: env.HAS_CLOUDFLARE == 'true'
+        env:
+          BRANCH: ${{ steps.target.outputs.branch }}
+          DEPLOYMENT: ${{ steps.deploy.outputs.deployment-url }}
+        run: |
+          if [ "$BRANCH" = production ]; then URL="https://$PROJECT.pages.dev"; else URL="https://$BRANCH.$PROJECT.pages.dev"; fi
+          echo "Site : $URL (déploiement : $DEPLOYMENT)"
+          echo "### Version web en ligne : $URL" >> "$GITHUB_STEP_SUMMARY"

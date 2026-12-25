@@ -1,6 +1,6 @@
 name: Android CI
 
-# Compile aussi le code commun pour le web (WebAssembly) ; la mise en ligne arrivera avec la version web.
+# La version web est compilée et testée par web.yml.
 on:
   push:
     branches: [main]
@@ -77,9 +77,6 @@ jobs:
       - uses: Apps-505/standards/.github/actions/verifier-schema-room@main
         with:
           dossier: shared/schemas
-
-      - name: Code commun pour le web (WebAssembly)
-        run: ./gradlew :shared:compileKotlinWasmJs
 
       - name: Couverture (Kover, module domain)
         run: ./gradlew :domain:koverHtmlReport :domain:koverXmlReport :domain:koverVerify

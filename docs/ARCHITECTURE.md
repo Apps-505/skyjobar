@@ -3,12 +3,13 @@
 L'architecture reprend celle de papayo-reloaded ([ADR 0001](adr/0001-reprise-de-papayo-reloaded.md)).
 
 ```
-app (Android) ──► shared (écrans, thème, textes) ──► domain (règles du jeu)
-web (étape 4) ──►
+app (Android)    ──► shared (écrans, thème, textes) ──► domain (règles du jeu)
+web (navigateur) ──►
 ```
 
 - `domain` ne dépend de rien : ni Android, ni bibliothèque. Tests lancés sur la JVM et en WebAssembly.
 - `shared` n'utilise aucune API d'Android ni de Java dans son code commun. L'interface entière part de `App()`.
+- `web` ne contient que le point d'entrée du navigateur, la page et ses fichiers (voir « Version web »).
 - `app` ne contient que le point d'entrée Android et les tests qui ont besoin d'Android (captures Roborazzi).
 
 ## Principe de calcul
@@ -60,6 +61,20 @@ La base n'enregistre que ce qui est saisi. Totaux, paliers, kits, éliminations 
 - Captures Roborazzi de chaque écran, et `AppFlowTest` : un parcours complet dans la vraie application, base comprise, sur la JVM.
 - Un champ de saisie dans une fenêtre bloque Robolectric : l'outil de test redemande sans fin une mise en page. Une telle fenêtre se teste donc sur l'émulateur (`NewPlayerDialogTest`, `EndDialogTest`), et la capture porte sur son contenu seul.
 
+## Version web
+
+Décisions : [ADR 0004](adr/0004-version-web.md) et [ADR 0005](adr/0005-telephones-simules.md).
+
+- **Démarrage** (`web/…/Main.kt`) : `DatabaseGate` ouvre la base avant l'appli, ou affiche `DatabaseErrorScreen`.
+- **Base** : même Room que sur Android, avec SQLite en WebAssembly dans un worker (`web/worker`), enregistrée dans le stockage privé du site (OPFS). Le site doit être servi avec les en-têtes de `_headers`, sinon la base ne s'ouvre pas.
+- **Navigateur** : `skyjobar-web.js` regroupe ce qui passe par ses API (fichiers, installation, protection des données, mise à jour). Kotlin l'appelle par `SkyjobarWebApi` ; `WebPlatformFeatures` en fait un `PlatformFeatures`.
+- **Affichage perdu** : Compose ne rétablit pas un contexte WebGL coupé par le navigateur, et l'écran resterait blanc. `skyjobar-web.js` recharge alors la page.
+- **Hors ligne** (`sw.js`) : à la compilation, la liste des fichiers et une empreinte de leur contenu sont écrites dans le site. Une nouvelle empreinte signale une nouvelle version, donc le bandeau.
+- **Adresse** : `bindToBrowserNavigation` relie la navigation à l'historique du navigateur. Il est appelé une fois le graphe créé, sinon l'écran indiqué par l'adresse est perdu au rechargement.
+- **Version** : `AppInfo.VERSION`, générée depuis `skyjobar.version` (`gradle.properties`).
+- **Tests** : `web/smoke/smoke.mjs` (démarrage, base gardée, fichiers hors ligne, base refusée, affichage coupé) à chaque passage de `web.yml` ; `web/smoke/phones` joue une partie complète sur téléphones simulés, à la demande.
+- **Mise en ligne** (`web.yml`) : Cloudflare Pages. Release : `skyjobar.pages.dev` ; `main` : `main.skyjobar.pages.dev` ; PR : `pr-<numéro>.skyjobar.pages.dev`.
+
 ## Ajouté plus tard
 
-- Étape 4 : module `web`, mise en ligne.
+- Publication des versions Android (GitHub Releases).

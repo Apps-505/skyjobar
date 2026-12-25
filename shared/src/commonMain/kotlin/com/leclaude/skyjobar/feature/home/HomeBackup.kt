@@ -36,7 +36,9 @@ import com.leclaude.skyjobar.data.backup.BackupReminder
 import com.leclaude.skyjobar.data.backup.ImportMode
 import com.leclaude.skyjobar.data.settings.ThemeMode
 import com.leclaude.skyjobar.platform.BackupMode
+import com.leclaude.skyjobar.platform.InstallOption
 import com.leclaude.skyjobar.resources.Res
+import com.leclaude.skyjobar.resources.about
 import com.leclaude.skyjobar.resources.action_cancel
 import com.leclaude.skyjobar.resources.backup_auto_file
 import com.leclaude.skyjobar.resources.backup_export
@@ -62,6 +64,7 @@ import com.leclaude.skyjobar.resources.backup_share
 import com.leclaude.skyjobar.resources.backup_skipped
 import com.leclaude.skyjobar.resources.home_menu
 import com.leclaude.skyjobar.resources.ic_more
+import com.leclaude.skyjobar.resources.install_app
 import com.leclaude.skyjobar.resources.theme_dark
 import com.leclaude.skyjobar.resources.theme_light
 import com.leclaude.skyjobar.resources.theme_menu
@@ -71,9 +74,18 @@ import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
-/** Menu ⋮ de l'accueil : thème, export (dossier ou partage), import, sauvegarde de fin de partie. */
+/**
+ * Menu ⋮ de l'accueil : thème, export (dossier ou partage), import, sauvegarde de fin de partie, installation,
+ * À propos. [onDialog] ouvre la fenêtre À propos ou les instructions d'installation sur iPhone.
+ */
 @Composable
-internal fun HomeMenu(theme: ThemeMode, onTheme: (ThemeMode) -> Unit, backup: BackupUiState, actions: BackupActions) {
+internal fun HomeMenu(
+    theme: ThemeMode,
+    onTheme: (ThemeMode) -> Unit,
+    backup: BackupUiState,
+    actions: BackupActions,
+    onDialog: (HomeDialog) -> Unit,
+) {
     var expanded by remember { mutableStateOf(false) }
 
     fun close(action: () -> Unit) {
@@ -97,6 +109,17 @@ internal fun HomeMenu(theme: ThemeMode, onTheme: (ThemeMode) -> Unit, backup: Ba
 
                 !backup.proposeBackup -> MenuItem(Res.string.backup_propose_enable) { close(actions.onEnablePropose) }
             }
+            HorizontalDivider()
+            when (backup.installOption) {
+                InstallOption.PROMPT -> MenuItem(Res.string.install_app) { close(actions.onInstall) }
+
+                InstallOption.IOS_INSTRUCTIONS -> MenuItem(Res.string.install_app) {
+                    close { onDialog(HomeDialog.IOS_INSTALL) }
+                }
+
+                InstallOption.NONE -> Unit
+            }
+            MenuItem(Res.string.about) { close { onDialog(HomeDialog.ABOUT) } }
         }
     }
 }

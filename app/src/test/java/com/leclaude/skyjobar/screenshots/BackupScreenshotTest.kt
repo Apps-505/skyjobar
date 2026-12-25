@@ -7,16 +7,21 @@ import com.leclaude.skyjobar.data.backup.BackupContent
 import com.leclaude.skyjobar.data.backup.BackupReminder
 import com.leclaude.skyjobar.feature.backup.EndOfGamePrompt
 import com.leclaude.skyjobar.feature.backup.EndOfGamePromptDialog
+import com.leclaude.skyjobar.feature.home.AboutDialog
 import com.leclaude.skyjobar.feature.home.BackupUiState
 import com.leclaude.skyjobar.feature.home.HomeScreen
 import com.leclaude.skyjobar.feature.home.HomeUiState
 import com.leclaude.skyjobar.feature.home.ImportRequest
+import com.leclaude.skyjobar.feature.home.IosInstallDialog
+import com.leclaude.skyjobar.feature.startup.DatabaseErrorScreen
+import com.leclaude.skyjobar.platform.InstallOption
 import com.leclaude.skyjobar.testing.SampleGames
+import com.leclaude.skyjobar.ui.components.UpdateBanner
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
 
-/** Accueil avec messages de sauvegarde, et fenêtres de la sauvegarde de fin de partie. */
+/** Messages et menu de l'accueil, sauvegarde de fin de partie, installation, mise à jour, À propos. */
 @RunWith(AndroidJUnit4::class)
 @Config(sdk = [35], qualifiers = "fr-w411dp-h891dp-xxhdpi")
 class BackupScreenshotTest : ScreenshotTest() {
@@ -52,7 +57,7 @@ class BackupScreenshotTest : ScreenshotTest() {
         "home_menu",
         screen = true,
         prepare = { onNodeWithContentDescription("Menu").performClick() },
-    ) { HomeScreen(HomeUiState(loading = false)) }
+    ) { HomeScreen(HomeUiState(loading = false), backup = BackupUiState(installOption = InstallOption.PROMPT)) }
 
     @Test
     fun chooseAutomaticFile() = capture("end_backup_choose", screen = true) {
@@ -73,4 +78,16 @@ class BackupScreenshotTest : ScreenshotTest() {
     fun propose() = capture("end_backup_propose", screen = true) {
         EndOfGamePromptDialog(EndOfGamePrompt.PROPOSE)
     }
+
+    @Test
+    fun about() = capture("about", screen = true) { AboutDialog(onDismiss = {}) }
+
+    @Test
+    fun iosInstall() = capture("install_ios", screen = true) { IosInstallDialog(onDismiss = {}) }
+
+    @Test
+    fun updateBanner() = capture("update_banner") { UpdateBanner(onReload = {}, onClose = {}) }
+
+    @Test
+    fun databaseError() = capture("database_error") { DatabaseErrorScreen(onRetry = {}) }
 }
