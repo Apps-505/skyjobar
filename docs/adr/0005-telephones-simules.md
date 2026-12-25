@@ -27,4 +27,5 @@ Les autres tests ne jouent pas une partie comme sur un téléphone : captures su
 - Durée constatée dans papayo-reloaded : compilation 5 min, puis Android 6 min et iPhone 9 à 11 min en parallèle, dont la moitié pour démarrer le simulateur.
 - Un texte d'interface modifié peut demander d'adapter le scénario.
 - Limites : le texte est inséré dans le champ actif, le clavier affiché n'est pas touché ; sur iPhone et dans Chrome, la sauvegarde est proposée mais aucun fichier n'est enregistré.
+- Non couvert : sur iPhone simulé, recharger la page avant que Safari ait commencé à installer la version hors ligne (jusqu'à 3 min) bloque cette installation. Le scénario attend donc qu'elle soit prête avant de recharger. Non vérifié sur un vrai iPhone.
 - Un vrai téléphone reste nécessaire pour l'installation sur l'écran d'accueil, la fluidité et la conservation des données après plusieurs semaines.

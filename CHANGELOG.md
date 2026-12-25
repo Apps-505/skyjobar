@@ -18,6 +18,7 @@ Toutes les évolutions notables du projet. Format : [Keep a Changelog](https://k
 - Joueurs et statistiques, pour la partie en cours ou toutes les parties.
 - Sauvegarde : export, partage, import (fusion ou remplacement), rappel, sauvegarde automatique en fin de partie et restauration au démarrage.
 - Version web : installable sur l'écran d'accueil (Android et iPhone), utilisable hors ligne, avec un bandeau quand une nouvelle version est disponible.
+- Version web : si le navigateur coupe l'affichage de la page (surtout sur iPhone), elle se recharge seule au bout de 3 secondes et rouvre le même écran.
 - « À propos » : version, licences et politique de confidentialité.
 
 ### Projet
