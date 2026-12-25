@@ -148,15 +148,18 @@ async function checkDisplayLost() {
         }
     })
     await lostPage.goto(`http://localhost:${port}/#joueurs`)
-    const players = lostPage.getByRole('tab', { name: 'Players', selected: true })
-    const shown = () => players.waitFor({ state: 'attached', timeout: 30000 }).then(() => true, () => false)
-    if (!(await shown())) problems.push('Adresse #joueurs : écran des joueurs absent')
+    const shown = (name) => lostPage.getByRole('tab', { name, selected: true })
+        .waitFor({ state: 'attached', timeout: 30000 }).then(() => true, () => false)
+    if (!(await shown('Players'))) problems.push('Adresse #joueurs : écran des joueurs absent')
+    // Première coupure juste après un changement d'écran : c'est le nouvel écran qui doit revenir.
+    const tab = await lostPage.getByRole('tab', { name: 'History' }).boundingBox()
+    await lostPage.mouse.click(tab.x + tab.width / 2, tab.y + tab.height / 2)
     // Deux fois : la seconde coupure, trop proche, attend avant de recharger.
     for (const attempt of [1, 2]) {
         const reloaded = lostPage.waitForEvent('load', { timeout: 20000 }).then(() => true, () => false)
         await lostPage.evaluate(() => window.displays.forEach((d) => d.getExtension('WEBGL_lose_context').loseContext()))
         if (!(await reloaded)) problems.push(`Affichage coupé (${attempt}) : page non rechargée`)
-        if (!(await shown())) problems.push(`Affichage coupé (${attempt}) : écran des joueurs non rouvert`)
+        if (!(await shown('History'))) problems.push(`Affichage coupé (${attempt}) : écran de l'historique non rouvert`)
     }
     await lostContext.close()
 }

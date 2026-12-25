@@ -4,8 +4,6 @@ name: Téléphones simulés
 # À lancer à la main (onglet Actions › Run workflow).
 on:
   workflow_dispatch:
-  push: # temporaire : à retirer avant la fusion
-    branches: [feat/version-web]
 
 permissions:
   contents: read
