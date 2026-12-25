@@ -208,10 +208,18 @@ private fun NavGraphBuilder.gameScreens(navController: NavHostController) {
     composable<EditGameDestination> {
         EditGameRoute(onBack = { navController.popBackStack() })
     }
-    composable<RoundEntryDestination> {
+    composable<RoundEntryDestination> { entry ->
+        val gameId = entry.toRoute<RoundEntryDestination>().gameId
         RoundEntryRoute(
             onBack = { navController.popBackStack() },
-            onSaved = { navController.popBackStack() },
+            onSaved = { navController.returnToGame(gameId) },
         )
+    }
+}
+
+/** Revient à la partie [gameId]. Page rechargée depuis : la partie n'est plus dans la pile, il faut l'ouvrir. */
+fun NavController.returnToGame(gameId: Long) {
+    if (!popBackStack(GameDestination(gameId), inclusive = false)) {
+        navigate(GameDestination(gameId)) { popUpTo(HomeDestination) }
     }
 }

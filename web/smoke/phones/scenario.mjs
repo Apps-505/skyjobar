@@ -183,8 +183,6 @@ export async function play(phone, server) {
         await see(/Coup double/)
         await phone.screenshot('3-saisie')
         await tap('Valider la manche', { role: 'button' })
-        // Après un rechargement, valider la manche ramène à l'accueil au lieu de la partie.
-        if (again && (await see(new RegExp(`^(${next}|Reprendre)$`), { role: 'button' })).text === 'Reprendre') await tap('Reprendre', { role: 'button' })
         await find(next)
     }))
 

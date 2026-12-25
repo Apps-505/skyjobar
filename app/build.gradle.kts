@@ -139,6 +139,8 @@ dependencies {
     testImplementation(libs.koin.test)
     // ViewModels et SavedStateHandle des écrans communs, dans les tests.
     testImplementation(libs.androidx.lifecycle.viewmodel.compose)
+    // Pile des écrans, dans les tests de navigation.
+    testImplementation(libs.jetbrains.navigation.compose)
     // Fichiers de sauvegarde comparés à leur référence.
     testImplementation(libs.kotlinx.serialization.json)
     // Lecture des ressources Compose (icônes) dans les tests.
