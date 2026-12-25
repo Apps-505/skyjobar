@@ -28,4 +28,5 @@ Les autres tests ne jouent pas une partie comme sur un téléphone : captures su
 - Un texte d'interface modifié peut demander d'adapter le scénario.
 - Limites : le texte est inséré dans le champ actif, le clavier affiché n'est pas touché ; sur iPhone et dans Chrome, la sauvegarde est proposée mais aucun fichier n'est enregistré.
 - Non couvert : sur iPhone simulé, recharger la page avant que Safari ait commencé à installer la version hors ligne (jusqu'à 3 min) bloque cette installation. Le scénario attend donc qu'elle soit prête avant de recharger. Non vérifié sur un vrai iPhone.
+- Le simulateur d'iPhone tombe parfois en panne (page non chargée en trois minutes, commande sans réponse, Safari qui ne s'ouvre pas) : la partie est alors rejouée une fois, sans données, avec un avertissement dans le journal. Une erreur de l'appli reste un échec immédiat. Contrepartie : un blocage passager de l'appli peut ressembler à une panne ; lire l'avertissement.
 - Un vrai téléphone reste nécessaire pour l'installation sur l'écran d'accueil, la fluidité et la conservation des données après plusieurs semaines.
