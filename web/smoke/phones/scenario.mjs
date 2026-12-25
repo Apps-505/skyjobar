@@ -56,12 +56,35 @@ export async function play(phone, server) {
         }
     }
 
+    // Le navigateur peut couper l'affichage : l'appli recharge alors la page, et la saisie non validée est perdue.
+    // Comme un joueur, on reprend l'action, trois essais au plus ; toute autre erreur reste un échec.
+    // [action] reçoit true quand elle reprend : l'écran rouvert dépend du moment de la coupure.
+    let watchReload = false
+    const pageReloaded = () => phone.evaluate('return !window.scenarioErrors')
+    async function redoAfterReload(action, attempt = 1) {
+        if (!phone.evaluate) return action(false)
+        await phone.evaluate(COLLECT_ERRORS)
+        watchReload = true
+        try {
+            return await action(attempt > 1)
+        } catch (error) {
+            watchReload = false
+            await see(/./) // la nouvelle page est affichée
+            if (attempt >= 3 || !(await pageReloaded())) throw error
+            console.log('Page rechargée pendant la saisie : on recommence')
+        } finally {
+            watchReload = false
+        }
+        return redoAfterReload(action, attempt + 1)
+    }
+
     // Attend qu'un élément soit affiché ; l'écran défile s'il est plus bas.
     // Délai long : sur un simulateur lent, un rechargement de la page prend plus d'une minute.
     async function see(text, { role, notRole, timeout = 90000 } = {}) {
         const matches = text instanceof RegExp ? (t) => text.test(t) : (t) => t === text
         const deadline = Date.now() + timeout
         while (Date.now() < deadline) {
+            if (watchReload && (await pageReloaded().catch(() => false))) throw new Error('page rechargée')
             const screen = await readScreen()
             const candidates = screen.elements.filter((e) => matches(e.text) && (!role || e.role === role) && (!notRole || e.role !== notRole))
             if (candidates[0]) return { ...candidates[0], screen }
@@ -144,8 +167,12 @@ export async function play(phone, server) {
         await tap('Commencer la partie', { role: 'button' })
     })
 
-    await step('Une manche saisie au clavier', async () => {
-        await tap('Saisir la manche 1', { role: 'button' })
+    await step('Une manche saisie au clavier', () => redoAfterReload(async (again) => {
+        const start = 'Saisir la manche 1'
+        const next = 'Saisir la manche 2'
+        const shown = again ? (await see(new RegExp(`^(${start}|Valider la manche|${next})$`), { role: 'button' })).text : start
+        if (shown === next) return // manche déjà enregistrée
+        if (shown === start) await tap(start, { role: 'button' })
         for (const [name, points] of [['Alice', '20'], ['Bruno', '12'], ['Clara', '4']]) {
             await tap(name, { role: 'textbox' })
             await phone.type(points)
@@ -156,8 +183,10 @@ export async function play(phone, server) {
         await see(/Coup double/)
         await phone.screenshot('3-saisie')
         await tap('Valider la manche', { role: 'button' })
-        await find('Saisir la manche 2')
-    })
+        // Après un rechargement, valider la manche ramène à l'accueil au lieu de la partie.
+        if (again && (await see(new RegExp(`^(${next}|Reprendre)$`), { role: 'button' })).text === 'Reprendre') await tap('Reprendre', { role: 'button' })
+        await find(next)
+    }))
 
     if (phone.evaluate) {
         // Avant tout rechargement : sur iPhone simulé, Safari met jusqu'à 3 min à lancer l'installation, et recharger
