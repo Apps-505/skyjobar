@@ -59,14 +59,14 @@
     // --- Affichage --------------------------------------------------------------------------------------------
     // Le navigateur peut couper l'affichage graphique d'une page (mémoire insuffisante, retour d'arrière-plan,
     // surtout sur iPhone). Compose ne le rétablit pas : l'écran resterait blanc. On recharge la page, qui rouvre le
-    // même écran, une fois l'appli visible et au plus toutes les 10 s, pour ne pas recharger en boucle. Le délai d'une
-    // seconde laisse l'appli mettre l'adresse à jour si l'écran vient de changer.
+    // même écran, une fois l'appli visible et au plus toutes les 10 s, pour ne pas recharger en boucle. Le délai de
+    // trois secondes laisse un appareil lent finir l'action en cours (créer une partie) et mettre l'adresse à jour.
     const RELOAD_KEY = 'skyjobar-affichage-perdu'
     let displayLost = false
     function onDisplayLost(event) {
         if (displayLost || !event.target.isConnected) return
         displayLost = true
-        const wait = Math.max(1000, Number(sessionStorage.getItem(RELOAD_KEY) ?? 0) + 10000 - Date.now())
+        const wait = Math.max(3000, Number(sessionStorage.getItem(RELOAD_KEY) ?? 0) + 10000 - Date.now())
         const reload = () => {
             if (document.visibilityState !== 'visible') return
             document.removeEventListener('visibilitychange', reload)
