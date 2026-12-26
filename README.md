@@ -2,6 +2,8 @@
 
 Application pour **compter les points au Skyjo**, avec des variantes maison. Android d'abord, puis version web installable, utilisable hors ligne.
 
+> **En stand-by depuis le 2026-12-26** : l'appli n'évolue plus et ses dépendances ne sont plus mises à jour chaque semaine (Dependabot en pause, sauf correctif de sécurité). Pour reprendre, supprimer les lignes `open-pull-requests-limit: 0` de `.github/dependabot.yml` et ce paragraphe.
+
 > État actuel : une partie se joue de bout en bout (création, saisie, classement, correction, fin). Historique, statistiques et modification en cours de partie sont en place. La sauvegarde et la version web aussi. Aucune version n'est encore publiée.
 
 ## Avancement
