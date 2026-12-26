@@ -2,12 +2,16 @@
 # une seule PR pour toutes les dépendances Gradle, une pour les actions GitHub, une par dossier npm.
 # Les majeures ne sont pas séparées : les mises à jour Gradle (Kotlin, AGP, KSP, Compose…) dépendent les unes des autres.
 # Une PR sans version majeure est fusionnée automatiquement quand la CI est verte (dependabot-automerge.yml).
+#
+# EN PAUSE depuis le 2026-12-26, l'appli étant en stand-by : « open-pull-requests-limit: 0 » arrête les PR de mise à jour.
+# Les correctifs de sécurité ne sont pas concernés par cette limite. Pour reprendre : supprimer ces quatre lignes.
 version: 2
 updates:
   - package-ecosystem: gradle
     directory: /
     schedule:
       interval: weekly
+    open-pull-requests-limit: 0
     commit-message:
       prefix: build
       include: scope
@@ -19,6 +23,7 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    open-pull-requests-limit: 0
     commit-message:
       prefix: ci
       include: scope
@@ -31,6 +36,7 @@ updates:
     directory: /web/worker
     schedule:
       interval: weekly
+    open-pull-requests-limit: 0
     commit-message:
       prefix: build
       include: scope
@@ -43,6 +49,7 @@ updates:
     directory: /web/smoke
     schedule:
       interval: weekly
+    open-pull-requests-limit: 0
     commit-message:
       prefix: build
       include: scope
