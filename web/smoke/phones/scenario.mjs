@@ -166,6 +166,7 @@ export async function play(phone, server) {
             await see(name)
         }
         await phone.screenshot('2-nouvelle-partie')
+        await phone.diagnostic?.()
         await tap('Commencer la partie', { role: 'button' })
     })
 

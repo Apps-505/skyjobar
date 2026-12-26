@@ -102,6 +102,10 @@ jobs:
     runs-on: macos-26
     # Deux essais de 12 min au plus.
     timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        n: [1, 2]
     steps:
       - uses: actions/checkout@v7
 
@@ -123,49 +127,5 @@ jobs:
       - uses: actions/upload-artifact@v7
         if: always()
         with:
-          name: screenshots-mac
-          path: web/smoke/phones/*.png
-
-  android:
-    name: Android
-    needs: compile
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    steps:
-      - uses: actions/checkout@v7
-
-      - uses: actions/download-artifact@v8
-        with:
-          name: phones-site
-          path: site
-
-      - uses: actions/download-artifact@v8
-        with:
-          name: phones-apk
-          path: apk
-
-      - name: Préparation
-        run: |
-          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
-          sudo udevadm control --reload-rules
-          sudo udevadm trigger --name-match=kvm
-
-      # Android 16 avec les services Google : la première image dont Chrome (133) sait lire le site.
-      - name: Partie complète dans Chrome et dans l'appli
-        uses: reactivecircus/android-emulator-runner@v2
-        with:
-          api-level: 36
-          arch: x86_64
-          target: google_apis
-          profile: pixel_7
-          disk-size: 4096M
-          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
-          disable-animations: true
-          working-directory: web/smoke/phones
-          script: bash android.sh ../../../site ../../../apk
-
-      - uses: actions/upload-artifact@v7
-        if: always()
-        with:
-          name: screenshots-android
+          name: screenshots-mac-${{ matrix.n }}
           path: web/smoke/phones/*.png

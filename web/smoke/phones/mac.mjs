@@ -73,6 +73,37 @@ export const openMac = (url) => openSafari(url, { platformName: 'macOS' }, async
             const scroll = { type: 'scroll', duration: 0, x: Math.round(width / 2), y: Math.round(height / 2), deltaX: 0, deltaY: dy }
             await actions([{ type: 'wheel', id: 'wheel', actions: [scroll] }])
         },
+        async diagnostic() {
+            const pause = (ms) => new Promise((r) => setTimeout(r, ms))
+            await phone.evaluate(`window.wheels = []; addEventListener('wheel', (e) => wheels.push([e.isTrusted, e.deltaY, e.deltaMode, e.clientX, e.clientY, e.composedPath()[0].tagName, e.defaultPrevented].join(' ')), { capture: true, passive: true })`)
+            const report = async (name) => {
+                await pause(800)
+                const screen = await phone.readScreen()
+                const y = screen.elements.find((e) => e.text === 'Commencer la partie')?.y
+                const w = await phone.evaluate('const w = window.wheels; window.wheels = []; return JSON.stringify(w)')
+                console.log(`  DIAG ${name} : y=${Math.round(y)} fenêtre=${screen.width}x${screen.height} molette=${w}`)
+            }
+            const wheel = (deltaY, extra = {}) => actions([{ type: 'wheel', id: 'wheel', actions: [{ type: 'scroll', duration: 0, x: 250, y: 430, deltaX: 0, deltaY, ...extra }] }])
+            const move = (x, y) => actions([{ type: 'pointer', id: 'finger', parameters: { pointerType: 'mouse' }, actions: [{ type: 'pointerMove', duration: 0, x, y, origin: 'viewport' }] }])
+            const synth = (deltaY) => phone.evaluate(`
+                const find = (root) => { for (const e of root.querySelectorAll('*')) { const c = e.tagName === 'CANVAS' ? e : e.shadowRoot && find(e.shadowRoot); if (c) return c } }
+                find(document).dispatchEvent(new WheelEvent('wheel', { deltaY: ${deltaY}, clientX: 250, clientY: 430, bubbles: true, cancelable: true, composed: true }))`)
+            const attempt = async (name, action) => { await Promise.resolve().then(action).catch((e) => console.log(`  DIAG ${name} erreur ${e.message}`)); await report(name) }
+            await report('départ')
+            await attempt('molette 250', () => wheel(250))
+            await attempt('molette 250 bis', () => wheel(250))
+            await attempt('molette 250 durée 300', () => wheel(250, { duration: 300 }))
+            await attempt('souris déplacée', () => move(250, 430))
+            await attempt('molette 250 après souris', () => wheel(250))
+            await attempt('molette 1000', () => wheel(1000))
+            await attempt('molette -250', () => wheel(-250))
+            await attempt('événement 250', () => synth(250))
+            await attempt('événement 250 bis', () => synth(250))
+            await attempt('événement -250', () => synth(-250))
+            await attempt('glisser', () => actions([{ type: 'pointer', id: 'finger', parameters: { pointerType: 'mouse' }, actions: [
+                { type: 'pointerMove', duration: 0, x: 250, y: 600, origin: 'viewport' }, { type: 'pointerDown', button: 0 },
+                { type: 'pointerMove', duration: 300, x: 250, y: 300, origin: 'viewport' }, { type: 'pointerUp', button: 0 }] }]))
+        },
         async screenshot(name) {
             let colors = 0
             for (let i = 0; i < 10 && colors < MIN_COLORS; i++) {
