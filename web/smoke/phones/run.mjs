@@ -1,4 +1,4 @@
-// Usage : node run.mjs iphone|chrome|app|local [dossier du site]
+// Usage : node run.mjs iphone|mac|chrome|app|local [dossier du site]
 // local : sans téléphone, avec Chrome réglé comme un téléphone (rapide, pour mettre au point le scénario).
 import { appendFileSync, readdirSync, renameSync } from 'node:fs'
 import { start } from './server.mjs'
@@ -15,10 +15,12 @@ async function run(port) {
         console.error(`::error::${target} : essai abandonné après 12 minutes`)
         process.exit(1)
     }, 720000)
-    const server = await start(root, port)
+    const mac = target === 'mac' && (await import('./mac.mjs'))
+    const server = await start(root, port, mac ? mac.KEEP_DRAWING : '')
     let phone
     try {
         if (target === 'iphone') phone = await (await import('./iphone.mjs')).openIphone(url)
+        else if (mac) phone = await mac.openMac(url)
         else if (target === 'app') phone = await (await import('./app.mjs')).openApp()
         else phone = await (await import('./chrome.mjs'))[target === 'local' ? 'openLocalChrome' : 'openChrome'](url)
         await play(phone, server)
@@ -47,7 +49,7 @@ for (let attempt = 1; attempt <= ATTEMPTS; attempt++) {
         console.log(`::warning::${warning}`)
         if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, `⚠️ ${warning}\n`)
         // Captures du premier essai gardées à part.
-        for (const file of readdirSync('.')) if (/^iphone-.*\.png$/.test(file)) renameSync(file, `essai-1-${file}`)
+        for (const file of readdirSync('.')) if (file.startsWith(`${target}-`) && file.endsWith('.png')) renameSync(file, `essai-1-${file}`)
     }
 }
 process.exit()

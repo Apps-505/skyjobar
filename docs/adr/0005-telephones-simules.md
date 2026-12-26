@@ -10,7 +10,7 @@ Les autres tests ne jouent pas une partie comme sur un téléphone : captures su
 ## Décision
 
 - Workflow « Téléphones simulés » (`phones.yml`), **lancé à la main** sur la branche d'une modification majeure. Il n'est pas exigé pour fusionner.
-- Un seul scénario (`web/smoke/phones/scenario.mjs`) joué sur trois cibles : partie complète, sauvegarde proposée, redémarrage avec données conservées et, sur le web, perte du réseau.
+- Un seul scénario (`web/smoke/phones/scenario.mjs`) joué sur trois cibles (arrêté après l'ajout des joueurs dans Safari, [ADR 0006](0006-test-safari-minimal.md)) : partie complète, sauvegarde proposée, redémarrage avec données conservées et, sur le web, perte du réseau.
 
 | Cible | Simulation | Pilotage |
 |---|---|---|
@@ -18,7 +18,7 @@ Les autres tests ne jouent pas une partie comme sur un téléphone : captures su
 | Chrome sur Android | Émulateur Android 16 avec services Google (Chrome 133) | Protocole d'inspection de Chrome, par `adb` |
 | Appli Android | Même émulateur | `adb` et `uiautomator` |
 
-- **iPhone moins souvent** (choix du propriétaire, 2026-12-25) : avant chaque publication et pour le code propre au web ; sinon, l'essai Android suffit (case « Essai sur iPhone » décochée).
+- **iPhone moins souvent** (choix du propriétaire, 2026-12-25) : avant chaque publication seulement ([ADR 0006](0006-test-safari-minimal.md)) ; sinon, l'essai Android suffit.
 - **Simulateur démarré pendant la compilation** : le job iPhone attend ensuite le site compilé (`wait-site.sh`).
 - **Second essai réservé aux pannes du simulateur** : page non chargée en trois minutes, commande sans réponse, Safari ou son pilote arrêté. La partie est rejouée une fois, sans données, avec un avertissement à lire. Une erreur de l'appli reste un échec immédiat. `safaridriver` est gardé d'un essai à l'autre, car il redémarre mal.
 - Le scénario lit l'arbre d'accessibilité et appuie aux positions indiquées : il vérifie aussi que l'écran est lisible par un lecteur d'écran.

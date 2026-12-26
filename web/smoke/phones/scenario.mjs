@@ -1,8 +1,8 @@
 // Scénario joué sur chaque téléphone simulé : une partie complète, puis rechargement et perte du réseau.
 // Compose dessine dans un canvas, mais décrit l'écran dans un arbre d'accessibilité (textes, rôles, positions) :
 // on y lit ce qui est affiché, et on appuie à l'endroit indiqué, comme un doigt.
-// « phone » (iphone.mjs, chrome.mjs, app.mjs) : open, readScreen, tap, type, scroll, screenshot, close,
-// et ce qui est propre au web : evaluate (code exécuté dans la page).
+// « phone » (iphone.mjs, mac.mjs, chrome.mjs, app.mjs) : open, readScreen, tap, type, scroll, screenshot, close,
+// startOnly (s'arrêter une fois les joueurs ajoutés), et ce qui est propre au web : evaluate (code exécuté dans la page).
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
 
@@ -155,7 +155,7 @@ export async function play(phone, server) {
         }
     })
 
-    await step('Création d\'une partie à trois joueurs', async () => {
+    await step('Trois joueurs ajoutés', async () => {
         await tap('Nouvelle partie', { role: 'button' })
         for (const name of ['Alice', 'Bruno', 'Clara']) {
             await tap('Nouveau joueur')
@@ -165,6 +165,10 @@ export async function play(phone, server) {
             await see(name)
         }
         await phone.screenshot('2-nouvelle-partie')
+    })
+    if (phone.startOnly) return
+
+    await step('Partie commencée', async () => {
         await tap('Commencer la partie', { role: 'button' })
     })
 
