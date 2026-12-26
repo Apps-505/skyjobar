@@ -44,7 +44,7 @@ Sans ordinateur : chaque passage de la CI produit un APK de debug, dans l'onglet
 
 La mise en ligne demande deux secrets du dépôt (*Settings › Secrets and variables › Actions*) : `CLOUDFLARE_API_TOKEN` (permission *Account › Cloudflare Pages › Edit*) et `CLOUDFLARE_ACCOUNT_ID`. Sans eux, le site est seulement construit et testé ; il reste téléchargeable dans l'onglet **Actions** (artefact `skyjobar-web`).
 
-`phones.yml` (« Téléphones simulés ») joue une partie complète dans Safari sur iPhone et sur Mac, dans Chrome et dans l'appli sur Android. Onglet Actions → *Téléphones simulés* → *Run workflow*, sur la branche de la PR. L'iPhone et Safari sur Mac se décochent quand le code propre au web ne change pas (ADR [0005](docs/adr/0005-telephones-simules.md) et [0006](docs/adr/0006-essai-safari-sur-mac.md)).
+`phones.yml` (« Téléphones simulés ») joue une partie complète dans Chrome et dans l'appli sur Android. Avant une publication, la case du même nom ajoute une partie complète dans Safari sur iPhone et un court essai de Safari sur Mac. Onglet Actions → *Téléphones simulés* → *Run workflow*, sur la branche de la PR (ADR [0005](docs/adr/0005-telephones-simules.md) et [0006](docs/adr/0006-test-safari-minimal.md)).
 
 ## Organisation du code
 
@@ -64,6 +64,12 @@ Guide utilisateur : [docs/GUIDE.md](docs/GUIDE.md). Règles fonctionnelles, qui 
 
 1. Un agent prépare la version : section « Non publié » du CHANGELOG passée sous son numéro, `skyjobar.version` mis à ce numéro.
 2. Sur GitHub, *Releases* → *Draft a new release* : créer l'étiquette `vX.Y.Z`, *Generate release notes*, puis *Publish release*. `release.yml` vérifie, compile et joint les APK ; `web.yml` met la version web en production. Une pré-version (*Set as a pre-release*) reçoit les APK mais n'est pas mise en ligne.
+
+Avant de publier, l'agent lance `phones.yml` sur `main` avec la case « Avant publication ». Puis, sur un vrai iPhone si possible (5 minutes, version de test) :
+
+- ajouter des joueurs au clavier, faire défiler « Nouvelle partie » et saisir une manche ;
+- ajouter l'appli à l'écran d'accueil, puis l'ouvrir en mode avion : la partie est toujours là ;
+- enregistrer la sauvegarde proposée en fin de partie.
 
 Procédure détaillée : [README du repo standards](https://github.com/Apps-505/standards#publier-une-version-depuis-un-téléphone).
 

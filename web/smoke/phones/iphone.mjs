@@ -132,7 +132,7 @@ export async function openSafari(url, device, adapt, pointerType = 'touch') {
         },
     }
     try {
-        Object.assign(phone, await adapt(phone, (path, body) => request('POST', `${session}${path}`, body), actions))
+        Object.assign(phone, await adapt(phone, (path, body) => request('POST', `${session}${path}`, body)))
         await phone.open()
     } catch (error) {
         await phone.close() // une seule session à la fois

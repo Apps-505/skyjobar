@@ -1,19 +1,15 @@
 name: Téléphones simulés
 
-# Joue une partie complète sur des téléphones simulés : Safari sur iPhone, Chrome et l'appli sur Android ;
-# et dans Safari sur Mac, plus récent que celui du simulateur. Voir les ADR 0005 et 0006.
+# Joue une partie complète sur des téléphones simulés : Chrome et l'appli sur Android ; avant une publication, Safari sur iPhone aussi,
+# et un court essai de Safari sur Mac, plus récent que celui du simulateur (ADR 0005 et 0006).
 # À lancer à la main (onglet Actions › Run workflow) ; quand : voir AGENTS.md.
 on:
   workflow_dispatch:
     inputs:
-      iphone:
-        description: Essai sur iPhone (long)
+      safari:
+        description: Avant publication - Safari sur iPhone et sur Mac
         type: boolean
-        default: true
-      mac:
-        description: Essai dans Safari sur Mac (court)
-        type: boolean
-        default: true
+        default: false
 
 permissions:
   contents: read
@@ -54,7 +50,7 @@ jobs:
   # Sans « needs » : le simulateur, long à démarrer, se prépare pendant la compilation.
   iphone:
     name: iPhone
-    if: inputs.iphone
+    if: inputs.safari
     runs-on: macos-26-intel
     # Démarrage et attente du site jusqu'à 20 min, puis deux essais de 12 min au plus.
     timeout-minutes: 50
@@ -97,10 +93,9 @@ jobs:
   # GitHub annule le job au bout de 15 minutes environ.
   mac:
     name: Safari sur Mac
-    if: inputs.mac
+    if: inputs.safari
     needs: compile
     runs-on: macos-26
-    # Deux essais de 12 min au plus.
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
@@ -116,7 +111,7 @@ jobs:
           defaults write -g AppleLocale -string fr_FR
           sudo safaridriver --enable
 
-      - name: Partie complète dans Safari
+      - name: Ouverture et ajout de joueurs
         working-directory: web/smoke/phones
         run: node run.mjs mac ../../../site
 

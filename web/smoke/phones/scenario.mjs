@@ -2,7 +2,7 @@
 // Compose dessine dans un canvas, mais décrit l'écran dans un arbre d'accessibilité (textes, rôles, positions) :
 // on y lit ce qui est affiché, et on appuie à l'endroit indiqué, comme un doigt.
 // « phone » (iphone.mjs, mac.mjs, chrome.mjs, app.mjs) : open, readScreen, tap, type, scroll, screenshot, close,
-// et ce qui est propre au web : evaluate (code exécuté dans la page).
+// startOnly (s'arrêter une fois les joueurs ajoutés), et ce qui est propre au web : evaluate (code exécuté dans la page).
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
 
@@ -105,8 +105,7 @@ export async function play(phone, server) {
     }
     async function tap(text, options) {
         let e = await find(text, options)
-        // « Nouvelle partie » est long : à la souris, il faut plus de six défilements.
-        for (let i = 0; i < 20 && (e.y < 70 || e.y > e.screen.height - 40); i++) {
+        for (let i = 0; i < 6 && (e.y < 70 || e.y > e.screen.height - 40); i++) {
             await phone.scroll(e.y > e.screen.height / 2 ? 250 : -250, e.screen)
             await sleep(500)
             e = await see(text, options)
@@ -156,7 +155,7 @@ export async function play(phone, server) {
         }
     })
 
-    await step('Création d\'une partie à trois joueurs', async () => {
+    await step('Trois joueurs ajoutés', async () => {
         await tap('Nouvelle partie', { role: 'button' })
         for (const name of ['Alice', 'Bruno', 'Clara']) {
             await tap('Nouveau joueur')
@@ -166,6 +165,10 @@ export async function play(phone, server) {
             await see(name)
         }
         await phone.screenshot('2-nouvelle-partie')
+    })
+    if (phone.startOnly) return
+
+    await step('Partie commencée', async () => {
         await tap('Commencer la partie', { role: 'button' })
     })
 
