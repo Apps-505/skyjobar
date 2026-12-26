@@ -74,6 +74,7 @@ function dropDriver() {
 export function openIphone(url) {
     const udid = simulator()
     return openSafari(url, { platformName: 'iOS', 'safari:useSimulator': true, 'safari:deviceUDID': udid }, () => ({
+        startOnly: true,
         // Tout l'écran du téléphone, clavier et fenêtres de Safari compris.
         async screenshot(name) {
             execFileSync('xcrun', ['simctl', 'io', udid, 'screenshot', `iphone-${name}.png`], { stdio: 'ignore' })

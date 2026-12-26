@@ -10,7 +10,7 @@ Les autres tests ne jouent pas une partie comme sur un téléphone : captures su
 ## Décision
 
 - Workflow « Téléphones simulés » (`phones.yml`), **lancé à la main** sur la branche d'une modification majeure. Il n'est pas exigé pour fusionner.
-- Un seul scénario (`web/smoke/phones/scenario.mjs`) joué sur trois cibles : partie complète, sauvegarde proposée, redémarrage avec données conservées et, sur le web, perte du réseau.
+- Un seul scénario (`web/smoke/phones/scenario.mjs`) joué sur trois cibles (arrêté après l'ajout des joueurs dans Safari, [ADR 0006](0006-test-safari-minimal.md)) : partie complète, sauvegarde proposée, redémarrage avec données conservées et, sur le web, perte du réseau.
 
 | Cible | Simulation | Pilotage |
 |---|---|---|

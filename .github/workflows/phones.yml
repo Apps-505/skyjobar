@@ -1,7 +1,7 @@
 name: Téléphones simulés
 
-# Joue une partie complète sur des téléphones simulés : Chrome et l'appli sur Android ; avant une publication, Safari sur iPhone aussi,
-# et un court essai de Safari sur Mac, plus récent que celui du simulateur (ADR 0005 et 0006).
+# Joue une partie complète sur des téléphones simulés : Chrome et l'appli sur Android. Avant une publication,
+# essai court de Safari (ouverture, ajout de joueurs) sur iPhone et sur Mac, plus récent que celui du simulateur (ADR 0005 et 0006).
 # À lancer à la main (onglet Actions › Run workflow) ; quand : voir AGENTS.md.
 on:
   workflow_dispatch:
@@ -79,7 +79,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: bash web/smoke/phones/wait-site.sh site
 
-      - name: Partie complète dans Safari
+      - name: Ouverture et ajout de joueurs
         working-directory: web/smoke/phones
         run: node run.mjs iphone ../../../site
 
