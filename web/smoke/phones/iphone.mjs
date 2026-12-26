@@ -1,4 +1,5 @@
 // Safari dans le simulateur d'iPhone d'Apple, piloté par safaridriver (fourni avec macOS, protocole WebDriver).
+// openSafari sert aussi à Safari sur Mac (mac.mjs).
 // Le simulateur partage le réseau du Mac : http://localhost y est le site servi par run.mjs.
 import { execFileSync, spawn } from 'node:child_process'
 import { READ_SCREEN } from './scenario.mjs'
@@ -17,7 +18,7 @@ async function request(method, path, body, timeout = 120000) {
         response = await fetch(`http://localhost:${port}${path}`, { method, body: body && JSON.stringify(body), signal: AbortSignal.timeout(timeout) })
     } catch (error) {
         // Sans réponse, ou pilote arrêté.
-        throw simulatorError(`le simulateur ne répond pas (${method} ${path.split('/').slice(3).join('/')} : ${error.cause?.code ?? error.name})`)
+        throw simulatorError(`Safari ne répond pas (${method} ${path.split('/').slice(3).join('/')} : ${error.cause?.code ?? error.name})`)
     }
     const { value } = await response.json()
     if (value?.error) {
@@ -38,18 +39,14 @@ function simulator() {
 }
 
 // Sur un simulateur neuf, le premier lancement de Safari peut dépasser le délai du pilote : trois essais.
-async function openSession(udid, attempts = 3) {
+async function openSession(capabilities, attempts = 3) {
     try {
-        return await request('POST', '/session', {
-            capabilities: {
-                alwaysMatch: { browserName: 'safari', platformName: 'iOS', 'safari:useSimulator': true, 'safari:deviceUDID': udid },
-            },
-        })
+        return await request('POST', '/session', { capabilities: { alwaysMatch: { browserName: 'safari', ...capabilities } } })
     } catch (error) {
         console.log(error.message)
         if (attempts <= 1) throw error
         await new Promise((resolve) => setTimeout(resolve, 10000))
-        return openSession(udid, attempts - 1)
+        return openSession(capabilities, attempts - 1)
     }
 }
 
@@ -74,15 +71,25 @@ function dropDriver() {
     port++
 }
 
-export async function openIphone(url) {
+export function openIphone(url) {
     const udid = simulator()
+    return openSafari(url, { platformName: 'iOS', 'safari:useSimulator': true, 'safari:deviceUDID': udid }, () => ({
+        // Tout l'écran du téléphone, clavier et fenêtres de Safari compris.
+        async screenshot(name) {
+            execFileSync('xcrun', ['simctl', 'io', udid, 'screenshot', `iphone-${name}.png`], { stdio: 'ignore' })
+        },
+    }))
+}
+
+// [adapt] reçoit le téléphone et l'envoi d'ordres à Safari ; il renvoie les fonctions propres à l'appareil.
+export async function openSafari(url, device, adapt, pointerType = 'touch') {
     await startDriver()
-    const { sessionId, capabilities } = await openSession(udid)
-    console.log(`Safari ${capabilities.browserVersion}, iOS ${capabilities['safari:platformVersion'] ?? ''}`)
+    const { sessionId, capabilities } = await openSession(device)
+    console.log(`Safari ${capabilities.browserVersion}, ${capabilities.platformName} ${capabilities['safari:platformVersion'] ?? ''}`)
     const session = `/session/${sessionId}`
     await request('POST', `${session}/timeouts`, { script: 30000, pageLoad: PAGE_LOAD })
     const actions = (list) => request('POST', `${session}/actions`, { actions: list })
-    const touch = (steps) => actions([{ type: 'pointer', id: 'finger', parameters: { pointerType: 'touch' }, actions: steps }])
+    const touch = (steps) => actions([{ type: 'pointer', id: 'finger', parameters: { pointerType }, actions: steps }])
     // Safari ne transmet la fin d'un geste qu'à l'ordre suivant : on la demande.
     const release = () => request('DELETE', `${session}/actions`)
     const point = (x, y, duration = 0) => ({ type: 'pointerMove', duration, x: Math.round(x), y: Math.round(y), origin: 'viewport' })
@@ -120,15 +127,12 @@ export async function openIphone(url) {
             ])
             await release()
         },
-        // Tout l'écran du téléphone, clavier et fenêtres de Safari compris.
-        async screenshot(name) {
-            execFileSync('xcrun', ['simctl', 'io', udid, 'screenshot', `iphone-${name}.png`], { stdio: 'ignore' })
-        },
         async close() {
             await request('DELETE', session, undefined, 30000).catch(dropDriver)
         },
     }
     try {
+        Object.assign(phone, await adapt(phone, (path, body) => request('POST', `${session}${path}`, body), actions))
         await phone.open()
     } catch (error) {
         await phone.close() // une seule session à la fois

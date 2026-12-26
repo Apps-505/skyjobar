@@ -1,12 +1,17 @@
 name: Téléphones simulés
 
-# Joue une partie complète sur des téléphones simulés : Safari sur iPhone, Chrome et l'appli sur Android. Voir l'ADR 0005.
+# Joue une partie complète sur des téléphones simulés : Safari sur iPhone, Chrome et l'appli sur Android ;
+# et dans Safari sur Mac, plus récent que celui du simulateur. Voir les ADR 0005 et 0006.
 # À lancer à la main (onglet Actions › Run workflow) ; quand : voir AGENTS.md.
 on:
   workflow_dispatch:
     inputs:
       iphone:
         description: Essai sur iPhone (long)
+        type: boolean
+        default: true
+      mac:
+        description: Essai dans Safari sur Mac (court)
         type: boolean
         default: true
 
@@ -44,7 +49,7 @@ jobs:
           name: phones-apk
           path: app/build/outputs/apk/debug/*.apk
 
-  # Seul job sur macOS (machine standard, gratuite pour un dépôt public) : le simulateur d'Apple n'existe pas ailleurs.
+  # Sur macOS (machine standard, gratuite pour un dépôt public) : le simulateur d'Apple n'existe pas ailleurs.
   # Mac Intel : les Mac ARM (macos-latest) manquent parfois, et le job n'est alors jamais lancé.
   # Sans « needs » : le simulateur, long à démarrer, se prépare pendant la compilation.
   iphone:
@@ -86,6 +91,39 @@ jobs:
         if: always()
         with:
           name: screenshots-iphone
+          path: web/smoke/phones/*.png
+
+  # Le Mac Intel ne convient pas : l'affichage de Safari y est coupé en boucle. Le Mac ARM manque parfois : sans machine,
+  # GitHub annule le job au bout de 15 minutes environ.
+  mac:
+    name: Safari sur Mac
+    if: inputs.mac
+    needs: compile
+    runs-on: macos-26
+    # Deux essais de 12 min au plus.
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: phones-site
+          path: site
+
+      - name: Safari en français
+        run: |
+          defaults write -g AppleLanguages -array fr-FR
+          defaults write -g AppleLocale -string fr_FR
+          sudo safaridriver --enable
+
+      - name: Partie complète dans Safari
+        working-directory: web/smoke/phones
+        run: node run.mjs mac ../../../site
+
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: screenshots-mac
           path: web/smoke/phones/*.png
 
   android:

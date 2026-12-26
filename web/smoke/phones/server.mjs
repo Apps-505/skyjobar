@@ -19,13 +19,15 @@ const TYPES = {
 // Fichiers demandés à l'installation de la version hors ligne : leur heure dans le journal aide à comprendre un blocage.
 const OFFLINE_FILES = ['/sw.js', '/offline-files.json', '/offline-icons.json']
 
-export async function start(root, port) {
+// [head] : code ajouté au début de la page, pour les besoins d'un essai.
+export async function start(root, port, head = '') {
     const server = createServer(async (request, response) => {
         const path = decodeURIComponent(new URL(request.url, 'http://localhost').pathname)
         if (OFFLINE_FILES.includes(path)) console.log(`  ${new Date().toISOString().slice(11, 19)} demande de ${path}`)
         const file = join(root, normalize(path === '/' ? '/index.html' : path))
         try {
-            const body = await readFile(file)
+            let body = await readFile(file)
+            if (head && file.endsWith('index.html')) body = String(body).replace('<head>', `<head>${head}`)
             response.writeHead(200, {
                 'Content-Type': TYPES[extname(file)] ?? 'application/octet-stream',
                 'Cross-Origin-Opener-Policy': 'same-origin',

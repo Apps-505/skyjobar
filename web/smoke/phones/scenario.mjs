@@ -1,7 +1,7 @@
 // Scénario joué sur chaque téléphone simulé : une partie complète, puis rechargement et perte du réseau.
 // Compose dessine dans un canvas, mais décrit l'écran dans un arbre d'accessibilité (textes, rôles, positions) :
 // on y lit ce qui est affiché, et on appuie à l'endroit indiqué, comme un doigt.
-// « phone » (iphone.mjs, chrome.mjs, app.mjs) : open, readScreen, tap, type, scroll, screenshot, close,
+// « phone » (iphone.mjs, mac.mjs, chrome.mjs, app.mjs) : open, readScreen, tap, type, scroll, screenshot, close,
 // et ce qui est propre au web : evaluate (code exécuté dans la page).
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
@@ -105,7 +105,8 @@ export async function play(phone, server) {
     }
     async function tap(text, options) {
         let e = await find(text, options)
-        for (let i = 0; i < 6 && (e.y < 70 || e.y > e.screen.height - 40); i++) {
+        // « Nouvelle partie » est long : à la souris, il faut plus de six défilements.
+        for (let i = 0; i < 20 && (e.y < 70 || e.y > e.screen.height - 40); i++) {
             await phone.scroll(e.y > e.screen.height / 2 ? 250 : -250, e.screen)
             await sleep(500)
             e = await see(text, options)
