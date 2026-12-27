@@ -30,3 +30,4 @@ Toutes les évolutions notables du projet. Format : [Keep a Changelog](https://k
 - Module `web`, test de fumée et mise en ligne sur Cloudflare Pages (ADR 0004) ; essais sur téléphones simulés (ADR 0005).
 - Publication par une Release GitHub (APK joints) et mises à jour des dépendances par Dependabot.
 - Agents : le hook de rappel des règles leur donne aussi les pièges connus du code (fichier commun).
+- Modèle de PR : un bug corrigé vient avec un test qui échouait avant la correction (fichier commun).
