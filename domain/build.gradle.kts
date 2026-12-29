@@ -1,3 +1,4 @@
+import kotlinx.kover.gradle.plugin.dsl.CoverageUnit
 import org.jetbrains.kotlin.gradle.ExperimentalWasmDsl
 
 // Module domaine : Kotlin multiplateforme, sans dépendance à une plateforme.
@@ -30,8 +31,9 @@ kover {
     reports {
         verify {
             rule {
-                // Les règles du jeu doivent rester presque entièrement couvertes.
+                // Les règles du jeu doivent rester presque entièrement couvertes : lignes, et branches de chaque condition.
                 minBound(90)
+                minBound(90, CoverageUnit.BRANCH)
             }
         }
     }
