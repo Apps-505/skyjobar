@@ -21,6 +21,10 @@ Toutes les évolutions notables du projet. Format : [Keep a Changelog](https://k
 - Version web : si le navigateur coupe l'affichage de la page (surtout sur iPhone), elle se recharge seule au bout de 3 secondes et rouvre le même écran.
 - « À propos » : version, licences et politique de confidentialité.
 
+### Corrigé
+
+- Android : une sauvegarde coupée au milieu (application arrêtée, stockage plein) ne fait plus perdre la sauvegarde précédente.
+
 ### Projet
 
 - Spécification de la v1 (`docs/REGLES.md`).

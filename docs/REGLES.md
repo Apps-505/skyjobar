@@ -170,6 +170,7 @@ Pour un joueur arrivé ou parti en cours de partie, seules les manches qu'il a j
   - « Plus tard » : la question revient à la fin de partie suivante.
   - Sur le web, après chaque rechargement de la page, le navigateur redemande une fois l'autorisation d'écrire.
   - Si l'écriture échoue : « Sauvegarde impossible », avec un bouton pour choisir un autre fichier.
+  - Écriture qui échoue : la sauvegarde précédente n'est pas perdue. Écriture coupée par l'arrêt de l'application : terminée à la prochaine ouverture (Android).
 - **Safari et Firefox** : fenêtre « Enregistrer une sauvegarde ? ». Chaque enregistrement télécharge un nouveau fichier. La case « Ne plus proposer » s'annule dans le menu ⋮.
 - Message bref après chaque sauvegarde : « Sauvegarde enregistrée ».
 
