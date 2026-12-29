@@ -42,7 +42,7 @@ Sans ordinateur : chaque passage de la CI produit un APK de debug, dans l'onglet
 
 ## Version web
 
-`web.yml` construit et teste le site à chaque PR, puis le met en ligne sur Cloudflare Pages : <https://skyjobar.pages.dev> pour une Release, <https://main.skyjobar.pages.dev> pour `main`, `https://pr-<numéro>.skyjobar.pages.dev` pour une PR.
+`web.yml` construit et teste le site à chaque PR (job `web`), puis le met en ligne sur Cloudflare Pages (job `deploy`, à relancer seul si Cloudflare est en panne) : <https://skyjobar.pages.dev> pour une Release, <https://main.skyjobar.pages.dev> pour `main`, `https://pr-<numéro>.skyjobar.pages.dev` pour une PR.
 
 La mise en ligne demande deux secrets du dépôt (*Settings › Secrets and variables › Actions*) : `CLOUDFLARE_API_TOKEN` (permission *Account › Cloudflare Pages › Edit*) et `CLOUDFLARE_ACCOUNT_ID`. Sans eux, le site est seulement construit et testé ; il reste téléchargeable dans l'onglet **Actions** (artefact `skyjobar-web`).
 

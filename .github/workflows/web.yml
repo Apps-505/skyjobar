@@ -7,6 +7,9 @@ name: Web
 # - pull request    → aperçu : https://pr-<numéro>.skyjobar.pages.dev
 # Secrets nécessaires : CLOUDFLARE_API_TOKEN (permission Account › Cloudflare Pages › Edit), CLOUDFLARE_ACCOUNT_ID.
 # Sans eux (PR de Dependabot, par exemple), le site est construit et testé mais pas mis en ligne.
+#
+# Deux jobs : « web » construit et teste le site, « deploy » met en ligne ce même site. Seul « web » est à exiger avant
+# une fusion : une panne de Cloudflare fait échouer « deploy » sans la bloquer.
 on:
   push:
     branches: [main]
@@ -43,14 +46,12 @@ jobs:
       - uses: Apps-505/standards/.github/actions/portee-ci@main
         id: portee
 
-  deploy:
+  web:
     needs: portee
     # Sauté, un job exigé compte comme réussi : on ne saute que sur un « false » explicite, jamais si « portee » échoue.
     if: ${{ !cancelled() && needs.portee.outputs.code != 'false' }}
     runs-on: ubuntu-latest
-    env:
-      # Une pré-version n'est pas mise en ligne : la production reste sur la dernière version normale.
-      HAS_CLOUDFLARE: ${{ secrets.CLOUDFLARE_API_TOKEN != '' && secrets.CLOUDFLARE_ACCOUNT_ID != '' && !github.event.release.prerelease }}
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v7
 
@@ -95,6 +96,24 @@ jobs:
           name: web-smoke-screenshot
           path: web/smoke/smoke-*.png
           if-no-files-found: ignore
+
+  deploy:
+    needs: web
+    # Seulement un site construit et testé : rien si « web » a échoué ou a été sauté.
+    if: ${{ !cancelled() && needs.web.result == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      # Une pré-version n'est pas mise en ligne : la production reste sur la dernière version normale.
+      HAS_CLOUDFLARE: ${{ secrets.CLOUDFLARE_API_TOKEN != '' && secrets.CLOUDFLARE_ACCOUNT_ID != '' && !github.event.release.prerelease }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Site construit et testé par « web »
+        uses: actions/download-artifact@v8
+        with:
+          name: skyjobar-web
+          path: web/build/dist/wasmJs/productionExecutable/
 
       # Production pour une Release (son étiquette vX.Y.Z), sinon une branche d'aperçu.
       - name: Choix de la cible
