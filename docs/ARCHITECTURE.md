@@ -73,7 +73,7 @@ Décisions : [ADR 0004](adr/0004-version-web.md) et [ADR 0005](adr/0005-telephon
 - **Adresse** : `bindToBrowserNavigation` relie la navigation à l'historique du navigateur. Il est appelé une fois le graphe créé, sinon l'écran indiqué par l'adresse est perdu au rechargement.
 - **Version** : `AppInfo.VERSION`, générée depuis `skyjobar.version` (`gradle.properties`).
 - **Tests** : `web/smoke/smoke.mjs` (démarrage, base gardée, fichiers hors ligne, base refusée, affichage coupé) à chaque passage de `web.yml` ; `web/smoke/phones` joue une partie complète sur téléphones simulés, à la demande.
-- **Mise en ligne** (`web.yml`) : Cloudflare Pages. Release : `skyjobar.pages.dev` ; `main` : `main.skyjobar.pages.dev` ; PR : `pr-<numéro>.skyjobar.pages.dev`.
+- **Mise en ligne** (`web.yml`) : Cloudflare Pages. Release : `skyjobar.pages.dev` ; `main` : `main.skyjobar.pages.dev` ; PR : `pr-<numéro>.skyjobar.pages.dev`. Deux jobs : `web` construit et teste le site, `deploy` met en ligne ce même site.
 
 ## Publication
 
