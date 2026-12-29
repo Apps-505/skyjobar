@@ -40,6 +40,7 @@ La base n'enregistre que ce qui est saisi. Totaux, paliers, kits, éliminations 
 - Derniers réglages et derniers joueurs : `last_settings` et `last_players`.
 - Sauvegarde (`shared/data/backup`, [ADR 0003](adr/0003-sauvegarde-json.md)) : `BackupMapper` lit et vérifie un fichier, `BackupWriter` le construit, `BackupRepository` exporte et importe en une transaction. `GameRepository.finishedGames` signale chaque fin de partie enregistrée.
 - Ce qui dépend de la plateforme : `BackupFileStore` (lecture et écriture), `rememberBackupLaunchers` (choix d'un fichier, partage) et `PlatformFeatures` (type de sauvegarde possible).
+- Android vide un document avant de l'écrire : `BackupFiles` garde donc d'abord la nouvelle sauvegarde dans l'appli (`PendingBackup`). Écriture refusée : la précédente est remise ; appli arrêtée au milieu : `MainActivity` termine l'écriture au démarrage suivant.
 - Injection par Koin : `repositoryModule` (commun) et `dataModule` (base, fichiers et particularités d'Android) ; `KoinModulesTest` vérifie le câblage.
 - Tests : conversions sur la JVM (`app/src/test`), base réelle sur émulateur (`app/src/androidTest`, job `instrumented` de la CI).
 
