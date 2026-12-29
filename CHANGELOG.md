@@ -31,3 +31,4 @@ Toutes les évolutions notables du projet. Format : [Keep a Changelog](https://k
 - Publication par une Release GitHub (APK joints) et mises à jour des dépendances par Dependabot.
 - Agents : le hook de rappel des règles leur donne aussi les pièges connus du code (fichier commun).
 - Modèle de PR : un bug corrigé vient avec un test qui échouait avant la correction (fichier commun).
+- Agents : le hook de rappel leur donne aussi la stratégie de test commune (`regles/tests.md`) (fichiers communs).
