@@ -13,7 +13,7 @@ Avant tout travail, lire les règles communes des projets Apps-505 : le sommaire
 
 - Règles du jeu : [docs/REGLES.md](docs/REGLES.md), qui fait foi (règles communes, § 11).
 - Les règles du jeu restent dans le module `domain` (Kotlin pur, fonctions pures, testées) ; les écrans n'en contiennent pas.
-- Couverture Kover de `domain` : au moins 90 % (la CI échoue en dessous).
+- Couverture Kover de `domain` : au moins 90 % des lignes et 90 % des branches (la CI échoue en dessous).
 - Le code commun (`domain`, `shared`) doit toujours compiler pour Android et pour le web (WebAssembly).
 - **Essais sur téléphones simulés** (`phones.yml`, [ADR 0005](docs/adr/0005-telephones-simules.md)) : l'agent les lance lui-même (*Run workflow*) et attend leur réussite avant de fusionner une PR qui touche la base, les sauvegardes, la version web (`web/`, `wasmJsMain`) ou une dépendance en version majeure, et avant chaque publication (sur `main`). Avant une publication, cocher « Avant publication » (`-F inputs[safari]=true`), qui ajoute l'iPhone et Safari sur Mac ([ADR 0006](docs/adr/0006-test-safari-minimal.md)), et rappeler au propriétaire l'essai sur un vrai iPhone (`README.md`). « Safari sur Mac » annulé faute de machine : relancer une fois, puis continuer et le signaler au propriétaire ; essai en échec : corriger d'abord. Avertissement « panne du simulateur, partie rejouée » : lire l'échec du premier essai avant de publier, et le signaler au propriétaire.
 - Modèle à suivre pour les données, les écrans et la version web : papayo-reloaded ([ADR 0001](docs/adr/0001-reprise-de-papayo-reloaded.md)).
