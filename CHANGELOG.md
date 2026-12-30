@@ -40,3 +40,4 @@ Toutes les évolutions notables du projet. Format : [Keep a Changelog](https://k
 - Agents : le hook de rappel leur donne aussi les règles de design (`regles/design.md`, `regles/pages.md`) quand ils touchent à un écran, un widget, un texte ou une image (fichier commun).
 - Site testé dans Chrome et mis en ligne par deux jobs séparés : une panne de Cloudflare ne bloque plus les fusions.
 - Tests : 90 % des branches des règles couvertes au minimum, en plus des lignes (96,8 % aujourd'hui).
+- Agents : le hook de rappel leur donne aussi les règles des variantes (`regles/variantes.md`) quand ils touchent aux réglages d'une partie (fichier commun).
